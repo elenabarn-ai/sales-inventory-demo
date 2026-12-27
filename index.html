@@ -496,7 +496,7 @@ aside{overflow-y:auto}
 #buyerStats article{padding:20px 15px}
 #buyerStats article b{font-size:clamp(17px,1.5vw,23px);margin-top:7px}
 #buyers .buyerLayout{grid-template-columns:minmax(125px,26%) 1fr;gap:10px}
-#buyerLegend button,#buyerLegend .legendHead{display:grid;grid-template-columns:10px minmax(70px,1fr) 64px 120px 56px;gap:6px;padding:6px 4px;width:100%;font-size:12px;line-height:1.3;min-height:0;height:auto;text-align:right;font-variant-numeric:tabular-nums}
+#buyerLegend button,#buyerLegend .legendHead{display:grid;grid-template-columns:10px minmax(0,1fr) 54px;gap:6px;padding:6px 4px;width:100%;font-size:12px;line-height:1.3;min-height:0;height:auto;text-align:right;font-variant-numeric:tabular-nums}
 #buyerLegend span:nth-child(2){text-align:left;overflow-wrap:anywhere}
 #buyerLegend .legendHead{color:#536580;background:#eff5fc;font-weight:600}
 #buyerLegend button span{font-size:12px}
@@ -510,7 +510,7 @@ aside{overflow-y:auto}
 #deptCards .deptLine:not(.deptTotal){font-size:12px;padding:6px 8px;gap:6px;grid-template-columns:1fr auto 53px}
 #deptCards .deptLine span:first-child{line-height:1.3}
 @container (max-width:600px){#buyers .buyerLayout{grid-template-columns:1fr}#buyers .buyerDisk{max-width:150px}}
-@container (max-width:400px){#buyerLegend button,#buyerLegend .legendHead{grid-template-columns:8px 1fr 56px 93px 46px;gap:3px;font-size:10px}#buyerLegend button span{font-size:10px;white-space:normal}}
+@container (max-width:400px){#buyerLegend button,#buyerLegend .legendHead{grid-template-columns:8px 1fr 54px;gap:3px;font-size:10px}#buyerLegend button span{font-size:10px;white-space:normal}}
 @media(max-width:1080px){#buyerOverview{grid-template-columns:1fr}}
 #newDeptRows button,#lossDeptRows button{border:none;background:transparent;color:#135ea9;text-decoration:underline;text-underline-offset:3px;padding:3px;font:inherit;white-space:normal;text-align:left;height:auto}
 #newDeptRows tr.chosen td,#lossDeptRows tr.chosen td{background:#dcedff}
@@ -538,27 +538,86 @@ aside{overflow-y:auto}
 #buyers #coverageTable th:nth-child(8){width:8%}
 #buyers #coverageTable th{hyphens:auto}
 #buyers #coverageTable .gridPick{margin:0;padding:0;width:15px;height:17px}
+#buyers .buyerLayout{grid-template-columns:20fr 32fr 48fr;align-items:start}
+#buyerPie{align-self:center}
+#buyerBridge,#buyerLegend{min-width:0}
+#buyerBridge table{table-layout:auto;width:100%;min-width:0;border-collapse:collapse}
+#buyerBridge :is(th,td){position:static;font-size:12px;line-height:1.35;padding:6px 4px;white-space:normal;text-align:left;width:auto;min-width:0;border:0;border-bottom:1px solid var(--line)}
+#buyerBridge :is(th,td):last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#buyerBridge th,#buyerBridge .subtotal td{background:#eff5fc;font-weight:600}
+#buyerBridge .total td{background:#dcecff;font-weight:700}
+#buyerBridge p{font-size:13px;line-height:1.35;margin:8px 0;font-weight:600}
+@container (max-width:760px){#buyers .buyerLayout{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}#buyerPie{grid-column:1/-1}#buyers .buyerDisk{max-width:145px}}
+@container (max-width:465px){#buyers .buyerLayout{grid-template-columns:1fr}}
+#buyers #pieList b{font-size:13px;font-weight:600;line-height:1.4;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#buyers #pieList>div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:7px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:12px;align-items:center}
+#buyers #pieTitle{font-size:15px}
+#buyers #pieClear{font-size:12px;padding:5px 8px;height:auto}
+#buyers #buyerBridge td:first-child,#buyers #buyerBridge th:first-child{min-width:0;overflow-wrap:anywhere}
+#buyers #buyerBridge .gain{color:#00765a}
+#buyers #buyerBridge .shortfall{color:#bd3328}
+#buyers #buyerBridge small{display:block;font-size:12px}
+#buyerOverview{grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:20px;padding:12px 16px}
+#buyerOverview>.panel{border-left:1px solid var(--line);padding-left:18px;border-radius:0}
+#buyerOverview>.panel>p{margin:5px 0;font-size:12px;line-height:1.35}
+#buyerOverview #buyerStats{grid-template-columns:1fr 1.3fr 1fr}
+#buyerOverview #buyerStats article{padding:6px 3px}
+#buyerOverview #buyerStats article:nth-child(2){grid-area:auto}
+#buyerOverview #buyerStats b{margin-top:2px;font-size:17px}
+.trendHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 2px}
+#buyerTrendBox h2{font-size:15px;margin:0}
+#buyerTrend svg{max-height:clamp(120px,18vh,175px);margin:auto}
+#buyerTrendRead{padding:4px;font-size:12px}
+#buyerBridge{margin-top:10px}
+#buyerOverview>.panel>summary{font-size:16px}
+#buyerTrendBox{display:flex;flex-direction:column;min-width:0}
+#buyerTrend{flex:1;display:grid;align-items:center}
+#buyerBridge small{line-height:1.4}
+@media(min-width:961px) and (max-height:740px){#buyerOverview{margin:6px 0;padding-block:8px}#buyerLegend button{padding-block:3px}}
+#buyerBridge :is(th,td){padding:4px 6px}
+#buyerBridge p{margin:6px 0 2px}
+#buyers .buyerLayout{grid-template-columns:1fr;gap:4px}
+#buyers .buyerDisk{width:clamp(125px,19vh,185px);max-width:100%}
+#buyerLegend button,#buyerLegend .legendHead{padding:4px 6px}
+#buyerPieMore{padding:6px 9px;margin:5px 0 0}
+@media(max-width:960px){#buyerOverview{grid-template-columns:1fr}#buyerOverview>.panel{padding:0;border:0}}
+#buyers #buyerBridge button{font:inherit;font-weight:700;color:#145cad;background:transparent;border:0;padding:0 4px;height:auto;min-height:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#buyers #buyerBridge button:hover{background:#dcecff}
 </style>
 <main id="buyers" hidden><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div>
 <header><h1>Покупатели</h1><a href="./index.html#admin">История данных</a></header>
 <div id="buyerAlert" hidden></div>
-<details class="guide"><summary>Как читать отчёт</summary><p>Объединяем покупки по ИНН. Если его нет, используем название. Считаем месяцы с положительной выручкой. АППГ — аналогичный период прошлого года. Сравниваем одинаковые месяцы 2026 и 2025 годов. Разницу в штуках или рублях делим на соответствующий показатель 2025 года и умножаем на 100%. На графике месяцы идут с января по декабрь в пределах выбранных месяцев. Для сравнения показываем оба года. Пропуск выгрузки разрывает линию, ноль означает отсутствие продаж в загруженном месяце. У каждой строки свой масштаб.</p></details>
+<details class="guide"><summary>Как читать отчёт</summary><p>На графике каждый покупатель с положительной суммой после возвратов учитывается один раз за месяц. В разных подразделениях один клиент может учитываться несколько раз. Объединяем покупки по ИНН. Если его нет, используем название. Считаем месяцы с положительной выручкой. АППГ — аналогичный период прошлого года. Сравниваем одинаковые месяцы 2026 и 2025 годов. Разницу в штуках или рублях делим на соответствующий показатель 2025 года и умножаем на 100%. На графике месяцы идут с января по декабрь в пределах выбранных месяцев. Для сравнения показываем оба года. Пропуск выгрузки разрывает линию, ноль означает отсутствие продаж в загруженном месяце. У каждой строки свой масштаб.</p></details>
 <div id="buyerArea" hidden>
 <div class="buyerTools"><label>С месяца<select id="buyerFrom"></select></label><label>По месяц<select id="buyerTo"></select></label><label>Подразделение<select id="buyerDept"></select></label><label>Покупатель или ИНН<input type="search" id="buyerFind" placeholder="Введите название"></label><button id="buyerReset">Сбросить</button></div>
 <div id="buyerOverview" class="panel"><div id="buyerTrendBox"><div id="buyerStats"></div>
-<h2>Покупатели по месяцам</h2>
+<div class="trendHeading"><h2>Покупатели по месяцам</h2>
 <div id="buyerTrendKey"><span style="color:#087969">┄┄ 2025</span>　<span style="color:var(--accent)">━━ 2026</span></div>
-<div id="buyerTrend"></div><div id="buyerTrendRead"></div>
-<p>За месяц считаем один раз каждого покупателя с положительной суммой покупок после возвратов. Разрыв линии означает, что нет выгрузки.</p></div>
+</div><div id="buyerTrend"></div><div id="buyerTrendRead"></div>
+<div id="buyerBridge" aria-live="polite"></div></div>
 <details class="panel" open><summary>Доля подразделений в выручке</summary>
-<p>В каждом подразделении покупателя считаем один раз. Он может покупать в нескольких подразделениях. Нажмите на сектор или название, чтобы увидеть ТОП-5 прямо под диаграммой. Повторное нажатие снимает отбор.</p>
+<p>Нажмите на сектор или название, чтобы увидеть ТОП-5.</p>
 <div class="buyerLayout"><div id="buyerPie"></div><div id="buyerLegend"></div></div><div id="pieLeaders" hidden aria-live="polite">
 <div class="buyerTools"><h2 id="pieTitle"></h2><button id="pieClear">Все подразделения</button></div>
 <div style="max-height:340px;overflow:auto" id="pieList"></div></div>
 <details id="buyerPieMore"><summary>Состав группы «Остальные»</summary><p id="buyerPieNote"></p></details></details></div>
+<section class="panel" id="activeBuyerPanel" hidden style="scroll-margin-top:60px">
+<div class="buyerTools"><h2 tabindex="-1" id="activeBuyerTitle">Действующие покупатели</h2>
+<button type="button" id="activeToBridge">↑ Вернуться к сводке</button>
+<button id="activeBuyerExcel">Скачать Excel</button></div>
+<p id="activeBuyerNote"></p>
+<div class="scroll" style="max-height:55vh"><table><thead id="activeBuyerHead"></thead><tbody id="activeBuyerRows"></tbody></table></div>
+</section>
 <details class="panel" open><summary>Изменение выручки по подразделениям · ушедшие, новые и действующие покупатели</summary>
-<div class="buyerTools"><h2 id="coverResult"></h2><button id="coverExcel">Скачать Excel</button></div>
+<div class="buyerTools"><div id="coverResult" style="white-space:pre-line;font-size:15px;line-height:1.6;flex:1 1 560px" aria-live="polite"></div><button id="coverExcel">Скачать Excel</button></div>
 <p id="coverNote"></p>
+<details class="guide" style="scroll-margin-top:60px"><summary id="otherTitle">Из чего сложились прочие изменения</summary>
+<div class="buyerTools"><button type="button" id="otherToBridge">↑ Вернуться к сводке</button>
+<button id="otherExcel">Расшифровка в Excel</button></div>
+<p id="otherReasons" style="white-space:pre-line;line-height:1.6"></p>
+<p>Минус в выручке означает, что возвраты и другие вычеты превысили продажи. Если годом ранее был минус, а теперь ноль, разница положительная даже без новых продаж. Последний столбец показывает только сумму, ещё не учтённую в других категориях.</p>
+<div class="scroll" style="max-height:360px"><table><thead id="otherHead"></thead><tbody id="otherRows"></tbody></table></div>
+</details>
 <details class="guide"><summary>Как складывается изменение выручки</summary>Делим выручку новых покупателей на выручку ушедших и умножаем на 100%. При 100% потери покрыты полностью. Прочерк означает, что потерь не было. Разница в рублях показывает, сколько осталось сверх потерь или сколько не хватило. В процент компенсации входят только новые и ушедшие покупатели.
 <p>Действующие покупатели покупали у компании в обоих периодах. Для каждого сравниваем выручку в подразделении и отдельно складываем все прибавки и все снижения, без порога. При смене подразделения рост виден в одном, снижение в другом. В итоговой строке складываем результаты подразделений.</p>
 <p>Общее изменение = новые минус потери + рост + снижение + прочее. Снижение уже показано со знаком минус. В «Прочее» попадают остальные изменения, например возвраты без покупок или возобновление покупок после перерыва. Суммы округлены до рублей.</p>
@@ -572,7 +631,7 @@ aside{overflow-y:auto}
 <p id="lossMonths"></p>
 <p>Нажмите на подразделение, чтобы увидеть весь список, или на число потерянных — только тех, кто перестал покупать у компании. Суммы показывают снижение по этим клиентам без учёта роста у других. Один клиент может встречаться в нескольких подразделениях.</p>
 <div class="scroll" style="max-height:355px"><table><thead id="lossDeptHead"></thead><tbody id="lossDeptRows"></tbody></table></div>
-<details id="lossBar" open><summary id="lossTitle"></summary><div class="buyerTools"><button id="lossBack">Снять отбор</button><button id="lossExcel">Список в Excel</button></div>
+<details id="lossBar" open><summary id="lossTitle"></summary><div class="buyerTools"><button type="button" id="lossToBridge">↑ Вернуться к сводке</button><button id="lossBack">Снять отбор</button><button id="lossExcel">Список в Excel</button></div>
 <p id="lossInfo"></p>
 <details class="guide"><summary>Кого проверяем</summary>Последнюю покупку ищем во всех подразделениях до конца выбранного периода, включая месяцы до его начала. Учитываем положительный итог в штуках или рублях. Если покупали в последнем месяце, прошло 0 месяцев, в предыдущем — 1. В столбце «Подразделение» указаны места покупок за сравниваемые месяцы 2025 года. Берём месяцы выбранного периода, для которых есть полные отчёты за оба года. Сравниваем тех, у кого итог за 2025 год положительный. Проверяем покупки по всем подразделениям, чтобы заметить переход в другое подразделение. Возвраты уменьшают итог. По месячным итогам нельзя увидеть покупки, полностью перекрытые возвратами. Сопоставляем по ИНН, при его отсутствии — по названию. Смену названия стоит проверить вручную.</details>
 <div class="scroll"><table><thead id="lossHead"></thead><tbody id="lossRows"></tbody></table></div></details></details>
@@ -584,7 +643,7 @@ aside{overflow-y:auto}
 <p>Нажмите на название подразделения или число покупателей, чтобы увидеть список ниже.</p>
 <div class="scroll" style="max-height:355px"><table><thead id="newDeptHead"></thead><tbody id="newDeptRows"></tbody></table></div>
 <details id="newBar"><summary id="newTitle"></summary>
-<div class="buyerTools"><button id="newBack">Снять отбор</button><button id="newListExcel">Список в Excel</button></div>
+<div class="buyerTools"><button type="button" id="newToBridge">↑ Вернуться к сводке</button><button id="newBack">Снять отбор</button><button id="newListExcel">Список в Excel</button></div>
 <div class="scroll"><table id="newCustomerTable"><thead id="newListHead"></thead><tbody id="newListRows"></tbody></table></div></details></details>
 <details class="panel" open><summary>Рейтинг покупателей</summary>
 <div class="buyerTools"><h2 id="buyerCaption"></h2><select id="buyerTop" aria-label="Размер рейтинга"><option value="50">ТОП-50 по выручке</option><option value="0">Все покупатели</option></select><button id="buyerExcel">Скачать Excel</button></div>
@@ -1669,13 +1728,26 @@ function turnover(period,term){
 const buyerUI=(()=>{
  const palette=['#175eb2','#009788','#e6a030','#895acd','#d45c62','#3c9eca','#728d37','#ae5787','#bb6933','#8797ab']
  let newBranch=null,drill=null,onlyLost=false
+ let bridgeList=null
+ for(const [index,id] of [[0,'lossToBridge'],[1,'newToBridge'],[3,'activeToBridge'],[4,'otherToBridge']]){
+  $(id).onclick=()=>{
+   if(index===3)$('activeBuyerPanel').hidden=true
+   const summary=$('buyerBridge')
+   const target=summary.querySelectorAll('tbody tr')[index]?.querySelector('button')||summary
+   if(target===summary)summary.tabIndex=-1
+   target.focus({preventScroll:true})
+   summary.scrollIntoView({block:'center'})
+  }
+ }
  let db={},months=[],sort=7,dir=-1,page=0,others=null
  const val=id=>$(id).value
  const options=(id,rows)=>$(id).replaceChildren(...rows.map(([k,v])=>new Option(v,k)))
  function reset(){
+  bridgeList=null
   drill=null;onlyLost=false
   newBranch=null;$('newBar').open=false
-  for(const id of ['cover','newDept','newList','deptCmp','loss','lossDept'])gridFilters.clearTable(id)
+  $('activeBuyerPanel').hidden=true
+  for(const id of ['cover','other','activeBuyer','newDept','newList','deptCmp','loss','lossDept'])gridFilters.clearTable(id)
   $('lossMetric').value='v';$('lossLimit').value=30
   $('deptCards').replaceChildren()
   $('deptMode').value='group';$('deptQuery').value=''
@@ -1701,19 +1773,16 @@ const buyerUI=(()=>{
  const whole=v=>fmt(rounded(v))
  const wholeRub=cents=>whole(cents/100)+' ₽'
  function buyerDownload(btn,payload,...args){
-  for(const sheet of payload.sheets){
-   const money=sheet.headers.map((h,i)=>h.includes('₽')||(i>=2&&sheet.sheet.startsWith('Выручка ')))
-   sheet.rows=sheet.rows.map(row=>row.map((v,i)=>money[i]&&typeof v==='number'?rounded(v):v))
-  }
+  for(const sheet of payload.sheets)sheet.wholeRubles=true
   download(btn,payload,...args)
  }
  function trend(axis,counts){
   const box=$('buyerTrend'),read=$('buyerTrendRead')
   if(!axis.length){box.replaceChildren();read.textContent='Проверьте период';return}
   const step=Math.max(1,Math.ceil(Math.max(0,...counts.values())/4))
-  const x=i=>axis.length===1?245:47+410*i/(axis.length-1),y=v=>176-40*v/step
+  const x=i=>axis.length===1?245:47+410*i/(axis.length-1),y=v=>110-25*v/step
   const labels=axis.map(mm=>monthLabel('2025-'+mm).split(' ')[0])
-  let out='<svg viewBox="0 0 478 206" role="img" aria-label="Число покупателей по месяцам" font-size="12" fill="#455e79">'
+  let out='<svg viewBox="0 0 478 136" role="img" aria-label="Число покупателей по месяцам" font-size="12" fill="#455e79">'
   for(let i=0;i<=4;i++){
    const h=y(i*step)
    out+='<path stroke="#dce7f2" d="M43 '+h+'H465"/><text x="39" y="'+(h+4)+'" text-anchor="end">'+fmt(i*step)+'</text>'
@@ -1732,7 +1801,7 @@ const buyerUI=(()=>{
   const notes=axis.map((mm,i)=>labels[i]+' · '+[2025,2026].map(yr=>{const v=counts.get(yr+'-'+mm);return yr+' — '+(v==null?'нет данных':fmt(v))}).join(' · '))
   axis.forEach((mm,i)=>{
    const left=i?(x(i-1)+x(i))/2:40,end=i===axis.length-1?478:(x(i)+x(i+1))/2
-   out+='<text x="'+x(i)+'" y="197" text-anchor="middle">'+labels[i].slice(0,3)+'</text><rect tabindex="0" x="'+left+'" width="'+(end-left)+'" height="206" fill="transparent"><title>'+notes[i]+'</title></rect>'
+   out+='<text x="'+x(i)+'" y="129" text-anchor="middle">'+labels[i].slice(0,3)+'</text><rect tabindex="0" x="'+left+'" width="'+(end-left)+'" height="136" fill="transparent"><title>'+notes[i]+'</title></rect>'
   })
   box.innerHTML=out+'</svg>'
   read.textContent=notes.at(-1)
@@ -1763,6 +1832,22 @@ const buyerUI=(()=>{
  }
  function insights(dates,dept,search){
   const scope=others?'Остальные':dept||'Все подразделения'
+  const selection=JSON.stringify([dates,scope,search])
+  if(bridgeList?.selection!==selection)bridgeList=null
+  let bridgeLoss=[],bridgeMonths=[]
+  function openBridge(kind){
+   bridgeList={kind,selection}
+   drill=null;onlyLost=false;newBranch=null
+   const lost=kind==='loss'
+   if(lost)$('lossMetric').value='v'
+   gridFilters.clearTable(kind)
+   draw()
+   const bar=$(lost?'lossBar':'newBar')
+   for(let el=bar;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true
+   $(kind+'Rows').closest('.scroll').scrollTo(0,0)
+   bar.querySelector('summary').focus({preventScroll:true})
+   bar.scrollIntoView({block:'start'})
+  }
   const selected=w=>others?others.has(w):!dept||w===dept
   const period=dates.length?monthLabel(dates[0])+' — '+monthLabel(dates.at(-1)):''
   function report(id,title,headers,rows,note,extra=[],totalRow=null){
@@ -1779,7 +1864,9 @@ const buyerUI=(()=>{
    btn.onclick=()=>buyerDownload(btn,{title,sheets:[{...info,sheet:title,headers,rows:dateCol>=0?g.rows.map(r=>r.map((v,i)=>i===dateCol&&v?monthLabel(v):v)):g.rows},...extra.map(s=>({...info,...s}))]},title,'buyerErr')
    return g.rows
   }
-  function coverage(period26,units,total,note){
+  function coverage(period26,units,total,note,first){
+   const continuing=new Map()
+   const names=new Map(),lostKeys=new Set(),parts=new Map()
    const activity=[new Set(),new Set()],changes=new Map()
    const baseline=new Map(),seen=new Set(),deptNames=new Set(units.keys())
    const past=period26.map(m=>'2025'+m.slice(4))
@@ -1791,6 +1878,7 @@ const buyerUI=(()=>{
      if(current&&(q||v))seen.add(key)
      if(!selected(w)||search&&!(n+' '+tax).toLowerCase().includes(search))continue
      deptNames.add(w)
+     names.set(key,n)
      if(!changes.has(w))changes.set(w,new Map())
      const delta=changes.get(w)
      delta.set(key,(delta.get(key)||0)+(current?v:-v))
@@ -1807,6 +1895,8 @@ const buyerUI=(()=>{
     const sum=[...amounts.values()].reduce((a,b)=>a+b,0)
     if(sum<=0)continue
     lostCount++;lostValue+=sum
+    bridgeLoss.push([key,names.get(key),sum,[...amounts.keys()].join('; ')])
+    lostKeys.add(key)
     for(const [w,v] of amounts){
      if(!losses.has(w))losses.set(w,[0,0])
      const loss=losses.get(w)
@@ -1826,8 +1916,18 @@ const buyerUI=(()=>{
     for(const [key,v] of changes.get(w)||[]){
      delta+=v
      if(activity[0].has(key)&&activity[1].has(key)){
+      const c=continuing.get(key)||{before:0,change:0}
+      c.before+=baseline.get(key)?.get(w)||0
+      c.change+=v
+      continuing.set(key,c)
       if(v>0)up+=v
       else down+=v
+     }else{
+      const prev=baseline.get(key)?.get(w)||0
+      const amount=v+(lostKeys.has(key)?prev:0)-(units.get(w)?.get(key)?.v||0)
+      if(!parts.has(key))parts.set(key,[0,0,0])
+      const part=parts.get(key)
+      part[0]+=prev;part[1]+=prev+v;part[2]+=amount
      }
     }
     net[0]+=up;net[1]+=down;net[2]+=delta
@@ -1835,9 +1935,118 @@ const buyerUI=(()=>{
    }).sort((a,b)=>a[11]-b[11])
    const sum=row('Итого по отбору',lostCount,total[1],lostValue,Math.round(total[3]*100),net)
    const valid=period26.length>0&&rows.length>0
+   bridgeMonths=past
    const info=period26.length?'2026 к 2025 · '+past.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Итог учитывает верхние фильтры раздела. Фильтры столбцов меняют только список подразделений.':note
    $('coverNote').textContent=info
-   $('coverResult').textContent=!valid?'Нет данных для сравнения':(lostValue?'Покрыто '+fmt(sum[7])+'% потерь':'Потерь нет')+' · '+(sum[6]<0?'Не хватило ':'Сверх потерь ')+whole(Math.abs(sum[6]))+' ₽ · Общее изменение '+(sum[11]>0?'+':'')+whole(sum[11])+' ₽'
+   const rub=v=>whole(v)+' ₽'
+   const signed=v=>(v>0?'+':'')+rub(v)
+   const reasons=new Map(),details=[]
+   for(const [key,[before,after,value]] of parts){
+    if(!value)continue
+    const since=first.get(key)
+    let reason
+    if(activity[1].has(key)&&since&&!period26.includes(since))
+     reason='Первая покупка в базе — '+monthLabel(since)+'. Этот месяц вне сравнения, поэтому клиент не новый'
+    else if(!seen.has(key)&&before<0)reason='В 2025 году выручка была отрицательной, в 2026 году операций нет'
+    else if(!activity[1].has(key)&&after<0)reason='В 2026 году только вычеты без покупок'
+    else if(before<0)reason='Отрицательная выручка 2025 года вне расчёта новых покупателей'
+    else reason='Операции без положительных продаж в одном из периодов'
+    const group=reasons.get(reason)||[0,0]
+    group[0]++;group[1]+=value;reasons.set(reason,group)
+    details.push([names.get(key),reason,before/100,after/100,value/100])
+   }
+   details.sort((a,b)=>Math.abs(b[4])-Math.abs(a[4]))
+   $('otherTitle').textContent=valid?'Из чего сложились прочие изменения ('+signed(sum[10])+')':'Прочие изменения'
+   $('otherReasons').textContent=!valid?'Нет данных для сравнения':details.length?
+    [...reasons].sort((a,b)=>b[1][1]-a[1][1]).map(([label,[count,value]])=>signed(value/100)+' · '+label+'. Клиентов — '+count+'.').join('\n'):'Других изменений нет.'
+   report('other','Прочие изменения',['Покупатель','Причина','2025, ₽','2026, ₽','Вклад в прочее, ₽'],details,info)
+   const activeDelta=sum[8]+sum[9]
+   function showContinuing(){
+    const list=[...continuing].map(([key,c])=>[names.get(key),key.startsWith('i')?key.slice(1):'',
+     c.before/100,(c.before+c.change)/100,c.change/100]).sort((a,b)=>a[4]-b[4])
+    const note=scope+' · '+info.split(' · Итог')[0]+'. Учитываем покупателей, которые покупали у компании в обоих периодах. Складываем покупки каждого клиента по выбранным подразделениям.'
+    const shown=report('activeBuyer','Действующие покупатели',['Покупатель','ИНН','2025, ₽','2026, ₽','Изменение, ₽'],list,note)
+    let up=0,down=0
+    shown.forEach((r,i)=>{
+     const cents=Math.round(r[4]*100)
+     if(cents>0)up+=cents
+     else down+=cents
+     if(cents)$('activeBuyerRows').rows[i].cells[4].classList.add(cents>0?'gain':'shortfall')
+    })
+    $('activeBuyerNote').textContent=note+' В списке — '+fmt(shown.length)+' из '+fmt(list.length)+'. Снижение '+signed(down/100)+' · Рост '+signed(up/100)+' · Итого '+signed((up+down)/100)
+   }
+   const panel=$('activeBuyerPanel')
+   if(!valid||!continuing.size||panel.dataset.selection!==selection)panel.hidden=true
+   if(!panel.hidden)showContinuing()
+   const bridge=[
+    ['Ушедшие покупатели',-sum[4]],
+    ['Новые покупатели',sum[5]],
+    [sum[6]<0?'Не компенсировали потери':sum[6]>0?'Сверх потерь':'Разница',sum[6],'subtotal'],
+    [(activeDelta<0?'Снижение':activeDelta>0?'Рост':'Изменение')+' выручки действующих покупателей',activeDelta],
+    ['Прочие изменения',sum[10]],
+    ['Общее изменение выручки',sum[11],'total']
+   ]
+   $('buyerBridge').innerHTML=valid?'<table><thead><tr><th>Покупатели</th><th>Изменение выручки</th></tr></thead><tbody>'+
+    bridge.map(([label,value,cls])=>'<tr class="'+(cls||'')+'"><td>'+label+'</td><td class="'+(value<0?'shortfall':value>0?'gain':'')+'">'+signed(value)+'</td></tr>').join('')+
+    '</tbody></table><p>'+(lostValue?'Новые покупатели компенсировали '+fmt(sum[7])+'% выручки ушедших клиентов.':'Потерь от ухода покупателей нет.')+'</p><small>'+esc(scope)+' · 2026 к 2025 · '+(past.length>2&&past.every((m,i)=>!i||next(past[i-1])===m)?[past[0],past.at(-1)].map(m=>monthLabel(m).split(' ')[0]).join(' – '):past.map(m=>monthLabel(m).split(' ')[0]).join(', '))+'</small>':'Нет данных для сравнения'
+   if(valid&&continuing.size){
+    const cell=$('buyerBridge').querySelector('tbody').rows[3].cells[1]
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.textContent=cell.textContent
+    btn.title='Показать изменение выручки по каждому действующему покупателю'
+    btn.style.cssText='color:inherit;padding:0'
+    btn.onclick=()=>{
+     gridFilters.clearTable('activeBuyer')
+     panel.dataset.selection=selection
+     panel.hidden=false
+     showContinuing()
+     panel.querySelector('.scroll').scrollTo(0,0)
+     $('activeBuyerTitle').focus({preventScroll:true})
+     panel.scrollIntoView({block:'start'})
+    }
+    cell.replaceChildren(btn)
+   }
+   if(valid){
+    const cell=$('buyerBridge').querySelector('tbody').rows[4].cells[1]
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.textContent=cell.textContent
+    btn.title='Показать расшифровку прочих изменений'
+    btn.style.cssText='color:inherit;padding:0'
+    btn.onclick=()=>{
+     gridFilters.clearTable('other')
+     draw()
+     const title=$('otherTitle')
+     for(let el=title.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true
+     $('otherRows').closest('.scroll').scrollTo(0,0)
+     title.focus({preventScroll:true})
+     title.parentElement.scrollIntoView({block:'start'})
+    }
+    cell.replaceChildren(btn)
+   }
+   if(valid)['loss','newList'].forEach((kind,i)=>{
+    const cell=$('buyerBridge').querySelector('tbody').rows[i].cells[0]
+    cell.append(' · ')
+    if(!sum[i+1])return cell.append('0')
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.title=i?'Показать новых покупателей':'Показать ушедших покупателей'
+    btn.textContent=fmt(sum[i+1])
+    btn.setAttribute('aria-label',btn.title+' · '+btn.textContent)
+    btn.onclick=()=>openBridge(kind)
+    cell.append(btn)
+   })
+   const coverageText=lostValue
+    ? 'Новые покупатели 2026 года компенсировали '+fmt(sum[7])+'% выручки ушедших покупателей за те же месяцы 2025 года.'
+    : 'За выбранные месяцы потерь от ухода покупателей нет.'
+   const difference=sum[6]<0?'Не хватило '+rub(-sum[6]):sum[6]>0?'Сверх потерь получено '+rub(sum[6]):'Разница 0 ₽'
+   $('coverResult').textContent=!valid?'Нет данных для сравнения':[
+    coverageText,
+    'Новые принесли '+rub(sum[5])+', ушедшие годом ранее — '+rub(sum[4])+'. '+difference+'.',
+    'У действующих покупателей изменение составило '+signed(sum[8]+sum[9])+'. Прочие изменения — '+signed(sum[10])+'.',
+    'Итого по всем покупателям в отборе за 2026 год к тем же месяцам 2025 года — '+signed(sum[11])+'.'
+   ].join('\n')
    const shown=report('cover','Компенсация потерь',['Подразделение','Ушли','Новые','Разница, чел.','Потери, ₽','Выручка новых, ₽','Новые минус потери, ₽','Компенсация, %','Рост у действующих, ₽','Снижение у действующих, ₽','Прочее, ₽','Общее изменение, ₽'],rows,info,[],valid?sum:null)
    shown.forEach((r,i)=>{
     const cells=$('coverRows').rows[i].cells
@@ -1884,11 +2093,12 @@ const buyerUI=(()=>{
    const note=!end?'Выберите период с продажами 2026 года.':missing.length?'Для проверки новых покупателей нужны полные выгрузки за пропущенные месяцы — '+missing.map(monthLabel).join(', '):
     monthLabel(period26[0])+' — '+monthLabel(end)+' · Новых покупателей — '+fmt(total[1])+' · Продано — '+fmt(total[2])+' шт. · Выручка — '+whole(total[3])+' ₽'
    $('newNote').textContent=note
-   coverage(end&&!missing.length?period26:[],units,total,note)
+   coverage(end&&!missing.length?period26:[],units,total,note,first)
    const summary=[...units].map(([name,group])=>summarize(name,group)).sort((a,b)=>b[3]-a[3])
    const shown=report('newDept','Новые по подразделениям',['Подразделение','Новых покупателей','Продано, шт.','Выручка, ₽','На покупателя, ₽'],summary,note)
    if(!units.has(newBranch))newBranch=null
    function select(name){
+    bridgeList=null
     newBranch=name
     gridFilters.clearTable('newList')
     draw()
@@ -1906,9 +2116,10 @@ const buyerUI=(()=>{
      tr.cells[j].replaceChildren(btn)
     }
    })
-   $('newBack').hidden=newBranch===null
+   const fromBridge=bridgeList?.kind==='newList'
+   $('newBack').hidden=newBranch===null&&!fromBridge
    $('newBack').onclick=()=>select(null)
-   const rows=[...(units.get(newBranch)||company).values()].map(c=>[c.n,c.tax,[...c.places].join('; ')||'Только возвраты',c.first,c.q,c.v/100]).sort((a,b)=>b[5]-a[5])
+   const rows=[...(units.get(newBranch)||company).values()].filter(c=>!fromBridge||c.places.size).map(c=>[c.n,c.tax,[...c.places].join('; ')||'Только возвраты',c.first,c.q,c.v/100]).sort((a,b)=>b[5]-a[5])
    $('newTitle').textContent='Список новых покупателей · '+(newBranch??scope)
    report('newList','Новые покупатели',['Покупатель','ИНН','Подразделение','Первая покупка','Продано, шт.','Выручка, ₽'],rows,$('newTitle').textContent+' · '+note)
   }
@@ -2033,6 +2244,7 @@ const buyerUI=(()=>{
   if(!stats.has(drill)){drill=null;onlyLost=false}
   const shown=report('lossDept','Потери по подразделениям',['Подразделение','Потеряно клиентов','Потери по ним, ₽','Снизили закупки','Снижение по ним, ₽','В другом подразделении','Только возвраты','Снижение по списку, ₽'],totals.sort((a,b)=>b[2]-a[2]||b[7]-a[7]),monthsNote+' · Последний столбец включает переходы и возвраты. При росте выручки снижение отрицательное.')
   function choose(name,only){
+   bridgeList=null
    drill=name;onlyLost=only
    gridFilters.clearTable('loss')
    draw()
@@ -2040,7 +2252,8 @@ const buyerUI=(()=>{
    $('lossBar').open=true
    $('lossBar').scrollIntoView({block:'start'})
   }
-  $('lossBack').hidden=drill===null
+  const fromBridge=bridgeList?.kind==='loss'
+  $('lossBack').hidden=drill===null&&!fromBridge
   $('lossBack').onclick=()=>choose(null,false)
   shown.forEach(([name,num],i)=>{
    const tr=$('lossDeptRows').rows[i]
@@ -2054,9 +2267,10 @@ const buyerUI=(()=>{
    }
   })
   const detail=stats.get(drill)||analyze(clients)
-  const rows=onlyLost?detail.rows.filter(r=>r[2]==='Без покупок'):detail.rows
+  const rows=fromBridge?bridgeLoss.map(([key,n,v,places])=>[n,key.startsWith('i')?key.slice(1):'','Без покупок',v/100,0,-v/100,100,lastPurchase.get(key)??null,places]):onlyLost?detail.rows.filter(r=>r[2]==='Без покупок'):detail.rows
   const lost=detail.counts[0],down=onlyLost?0:detail.counts[1]
   $('lossTitle').textContent='Список потерянных покупателей · '+(drill??scope)
+  if(fromBridge)$('lossTitle').textContent+=' · Только ушедшие · '+fmt(rows.length)
   const note=common.length?'Общие месяцы 2025 и 2026 · '+common.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Без покупок — '+lost+' · Снижение от '+limit+'% — '+down+' · Снижение до фильтров таблицы — '+(money?whole:fmt)(rows.reduce((s,r)=>s-r[5],0))+' '+unit:'За выбранные месяцы нет полных пар отчётов за 2025 и 2026 годы. Загрузите их в Администрировании. Пример в расчёт не входит.'
   const lossList=rows.sort((a,b)=>a[5]-b[5]).map(r=>{
    const last=r.at(-2)
@@ -2065,11 +2279,12 @@ const buyerUI=(()=>{
   })
   for(let m=months[0];m&&m<=cutoff;m=next(m))if(!db[m]||db[m].sample)gap=true
   const timing=cutoff?'Последняя покупка по всей компании на конец месяца ('+monthLabel(cutoff)+'). '+(gap?'Есть пропуски выгрузок, давность может быть завышена. ':''):''
-  $('lossInfo').textContent=timing+note
-  report('loss','Снижение закупок',['Покупатель','ИНН','Подразделение','Статус','Месяц последней покупки','Месяцев с последней покупки','2025, '+unit,'2026, '+unit,'Изменение, '+unit,'Снижение, %',...money?[]:['Изменение, ₽']],lossList,$('lossTitle').textContent+' · '+timing+note)
+  const description=fromBridge?'Без покупок в 2026 году · '+bridgeMonths.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Потери по выручке '+whole(rows.reduce((s,r)=>s+r[3],0))+' ₽':note
+  $('lossInfo').textContent=timing+description
+  report('loss','Снижение закупок',['Покупатель','ИНН','Подразделение','Статус','Месяц последней покупки','Месяцев с последней покупки','2025, '+unit,'2026, '+unit,'Изменение, '+unit,'Снижение, %',...money?[]:['Изменение, ₽']],lossList,$('lossTitle').textContent+' · '+timing+description)
   return (n,t)=>t||ids.get(norm(n))||''
  }
- for(const id of ['lossMetric','lossLimit'])$(id).onchange=()=>{gridFilters.clearTable('loss');gridFilters.clearTable('lossDept');draw()}
+ for(const id of ['lossMetric','lossLimit'])$(id).onchange=()=>{bridgeList=null;gridFilters.clearTable('loss');gridFilters.clearTable('lossDept');draw()}
  function draw(){
   if(!months.length)return
   let a=val('buyerFrom'),z=val('buyerTo'),dates=[]
@@ -2103,11 +2318,11 @@ const buyerUI=(()=>{
    const count=i===9&&sorted.length>10?new Set(sorted.slice(9).flatMap(([name])=>[...clientsByDept.get(name)])).size:clientsByDept.get(w).size
    const label=esc(w)+' · '+wholeRub(v)+' · '+fmt(share*100)+'%'
    return ['<path data-part="'+i+'" fill="'+palette[i]+'" stroke="white" d="M130 130 L'+pt(start)+' A104 104 0 '+(share>.5?1:0)+' 1 '+pt(angle-(share===1?.00001:0))+' Z"><title>'+label+'</title></path>',
-   '<button data-part="'+i+'" class="'+((others?i===9:w===dept)?'active':'')+'"><i style="background:'+palette[i]+'"></i><span>'+esc(w)+'</span><span>'+fmt(count)+'</span><span>'+whole(v/100)+'</span><span>'+fmt(share*100)+'%</span></button>']
+   '<button title="'+label+'" data-part="'+i+'" class="'+((others?i===9:w===dept)?'active':'')+'"><i style="background:'+palette[i]+'"></i><span>'+esc(w)+'</span><span>'+fmt(count)+'</span></button>']
   })
   $('buyerPie').innerHTML=sum?'<svg class="buyerDisk" viewBox="0 0 260 260">'+legend.map(r=>r[0]).join('')+'<circle cx="130" cy="130" r="63" fill="white"/><text x="130" y="126" text-anchor="middle" font-size="21" font-weight="700">'+sorted.length+'</text><text x="130" y="145" text-anchor="middle" font-size="11">подразделений</text></svg>':'Нет положительной выручки'
   $('buyerPieMore').hidden=sorted.length<=10&&groups.size===sorted.length
-  $('buyerLegend').innerHTML='<div class="legendHead"><i></i><span>Подразделение</span><span>Клиенты</span><span>Выручка, ₽</span><span>Доля</span></div>'+legend.map(r=>r[1]).join('')
+  $('buyerLegend').innerHTML='<div class="legendHead"><i></i><span>Подразделение</span><span>Клиенты</span></div>'+legend.map(r=>r[1]).join('')
   $('buyerPieNote').textContent=(groups.size>sorted.length?'На диаграмме только подразделения с положительной выручкой. ':'')+(sorted.length>10?'Остальные — '+sorted.slice(9).map(r=>r[0]).join(', '):'')
   $('buyers').querySelectorAll('[data-part]').forEach(el=>el.onclick=()=>{
    const i=+el.dataset.part
@@ -2152,7 +2367,7 @@ const buyerUI=(()=>{
   $('pieTitle').textContent='ТОП-5 · '+chosen+' · '+Math.min(5,list.length)+' из '+list.length
   $('pieList').innerHTML=chosen?list.slice(0,5).map(([name,tax,,amount],i)=>{
    const width=amount>0?100*amount/list[0][3]:0
-   return '<div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line)"><span>'+(i+1)+'</span><span style="overflow-wrap:anywhere">'+esc(name)+(tax?' <small>ИНН '+esc(String(tax))+'</small>':'')+'<span style="display:block;margin-top:5px;border-radius:3px;height:4px;background:#1776bf;width:'+width+'%"></span></span><b>'+wholeRub(Math.round(amount*100))+'</b></div>'
+   return '<div><span>'+(i+1)+'</span><span style="overflow-wrap:anywhere">'+esc(name)+(tax?' <small>ИНН '+esc(String(tax))+'</small>':'')+'<span style="display:block;margin-top:5px;border-radius:3px;height:4px;background:#1776bf;width:'+width+'%"></span></span><b>'+wholeRub(Math.round(amount*100))+'</b></div>'
   }).join('')||'Нет покупателей за выбранный период':''
   $('pieList').scrollTop=0
   const change=(a,b)=>paired.length&&a>0?Math.round((b-a)*10000/a)/100:null
