@@ -1,0 +1,2441 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'">
+<script src="data.js"></script><script src="static.js"></script><title>Демо · Анализ продаж шин</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#192e40;font:14px/1.45 "Segoe UI",sans-serif}main{max-width:1450px;margin:auto;padding:26px 4%}header,section,nav,form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1{font-size:26px;letter-spacing:-.6px;margin:0}small,label,summary,#count{color:#526778;font-size:13px}button,input,select{font:inherit;border:1px solid #cdd9de;border-radius:7px;padding:8px 12px;background:white;color:inherit;max-width:100%}button,summary,select{cursor:pointer}button.active,form button{background:#08695f;color:white;border-color:#08695f}button:hover{border-color:#068879}details,.panel,article{background:white;border:1px solid #dfe6ea;border-radius:12px;padding:16px;margin:16px 0}summary{font-weight:650;color:#08695f;font-size:15px}form{margin-top:12px}label>*{display:block;font-size:14px;color:#192e40;margin-top:4px}article{flex:1;min-width:165px;margin:0;border-top:3px solid #419b91}b{display:block;font-size:26px}#cards{margin-top:18px}nav{margin-bottom:14px}#q{flex:1;min-width:175px}.scroll{overflow:auto;max-height:60vh}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:11px;border-bottom:1px solid #e3ebef;white-space:nowrap}th{position:sticky;top:0;background:#edf3f6;cursor:pointer;font-size:13px;z-index:1}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:220px}tr:hover{background:#f6fbfa}td small{display:block}#note{color:#506577;font-size:14px}#msg{color:#984114}#log{margin-top:12px}#count{margin:10px 0}strong{color:#087369}
+th{white-space:normal;min-width:105px}th:nth-child(5),th:nth-child(6){min-width:135px}
+#turnTools{margin-bottom:12px}#turnTools[hidden]{display:none}
+#turnTools input[type=number]{width:95px}
+#cards button{flex:1;min-width:155px;text-align:left;padding:12px 15px}
+#cards button span{display:block;font-size:13px}
+.badge{border-radius:6px;padding:4px 8px;background:#edf1f6}
+.t1{background:#ffebe7;color:#973529}.t2{background:#fff1d4;color:#875309}.t4{background:#d9f4e9;color:#11654e}
+[hidden]{display:none!important}#admin h2{font-size:18px;margin:0}#admin #log{line-height:2}#admin a{color:#08695f}</style>
+<style>
+body{padding-left:218px}aside{box-sizing:border-box;position:fixed;inset:0 auto 0 0;width:218px;background:#073f39;color:#fff;padding:26px 13px;z-index:10;font:14px "Segoe UI",sans-serif}aside div{font-weight:750;font-size:18px;padding:0 10px}aside p{font-size:11px;color:#a6cec6;letter-spacing:1.4px;margin:32px 10px 12px}aside a{display:block;padding:13px 10px;margin:5px 0;border-radius:8px;color:#ddf0ed;text-decoration:none}aside a:hover,aside a[aria-current]{background:#126357;color:white;font-weight:650}aside footer{position:absolute;bottom:22px;left:23px;color:#a6cec6;font-size:12px}
+@media(max-width:980px){body{padding-left:0}aside{position:static;display:flex;align-items:center;flex-wrap:wrap;width:100%;padding:6px}aside p,aside footer{display:none}aside a{padding:9px}}
+</style>
+<style id="appearance">
+:root{--page:#f5f5f7;--ink:#1d1d1f;--muted:#52525b;--accent:#0066cc;--past:#92bced;--nav:#20232d;--navText:#e6e9f2;--line:#dcdfe6;--tint:#e4efff;--hover:#f1f6ff;--gain:#087543;--loss:#ba3429;--radius:17px}
+:root[data-palette="google"]{--page:#edf3fc;--ink:#17233d;--muted:#45566e;--accent:#414ab5;--past:#48b7ab;--nav:#dce7fa;--navText:#192e57;--line:#cad6e9;--tint:#e2e5ff;--hover:#f0f2ff;--gain:#006d55;--loss:#b3261e;--radius:23px}
+body{background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{background:var(--nav);color:var(--navText);overflow:auto}
+aside p,aside footer,aside a,aside label{color:var(--navText)}
+aside a:hover,aside a[aria-current],button.primary,button.active,form button{background:var(--accent);border-color:var(--accent);color:white}
+aside label{display:block;margin:24px 9px;font-size:14px}
+#palette{display:block;margin-top:6px;color:var(--ink);width:100%;font-size:15px;padding:9px}
+button,select,input,.panel,details,article,.box{border-color:var(--line)}
+button:hover,select:hover,input:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--past);outline-offset:2px}
+#admin a,summary,article:first-child b,header strong{color:var(--accent)}
+#note,#count,.sub,main label,small{color:var(--muted)}
+.filters select,main label>*{color:var(--ink)}
+.pos{color:var(--gain)}.neg{color:var(--loss)}
+article,.panel,.box{border-radius:var(--radius);box-shadow:0 2px 5px #14275106}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:12px}
+#cards article,#cards button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;padding:15px;margin:0;border-radius:var(--radius)}
+#cards article{border-top-color:var(--accent)}
+#cards article small,#cards button{font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.35px;text-align:left}
+#cards article small{color:var(--ink)}
+#cards b{font-size:clamp(22px,1.85vw,36px);line-height:1.15;margin-top:auto;padding-top:12px;font-variant-numeric:tabular-nums}
+#cards button span{font-size:clamp(15px,1vw,18px);font-weight:400;margin-top:6px}
+@media(max-width:1710px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#cards article small,#cards button{font-size:20px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#cards{grid-template-columns:1fr}}
+#stock,#admin{max-width:1800px;padding:22px 2.2%}
+#stock>header strong{font-size:13px}
+#stock>.filters{gap:12px;margin:18px 0;align-items:end}
+#stock>.filters label{flex:1;min-width:145px;font-size:13px}
+#stock>.filters select{width:100%;padding:8px 10px;line-height:1.45}
+#stock button,#stock input,#stock select,#admin button,#admin input{font-family:inherit}
+#stock nav button,#stock input,#stock select,#admin button,#admin input{font-size:14px}
+#admin h2{font-size:23px}
+#stock .panel{padding:16px}
+#stock table,#admin table{line-height:1.35}
+
+main h2,#admin h2{font-size:23px}
+#ranking .rank{font-size:19.5px;padding:9px 0}#ranking .rank span{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.rank:hover,tr:hover td,#rows tr:hover td{background:var(--hover)}
+.track{background:var(--page)}.track div{background:var(--accent)}
+.two{grid-template-columns:minmax(0,1.65fr) minmax(395px,1fr)}
+.scroll{border-radius:10px;max-height:68vh;scrollbar-color:var(--past) var(--page)}
+table{font-size:21px;line-height:1.35}
+#stock table,#admin table{font-size:clamp(14px,.94vw,17px);border-collapse:separate;border-spacing:0}
+table td,table th{padding:9px 8px;border-color:var(--line)}
+table th,#head th:first-child,table th:first-child{font-size:clamp(15px,1vw,18px);font-weight:700;line-height:1.35;background:#cce5ff;color:#19395b;vertical-align:middle;padding:8px 6px}
+#head th,#admin th{min-width:145px;overflow-wrap:normal}
+table td small{font-size:clamp(14px,.94vw,17px)}
+#rows td:first-child,#head th:first-child,#bodyRows td:first-child{min-width:290px;overflow-wrap:anywhere}
+#rows tr:first-child td{background:var(--tint)}
+#bodyRows td:first-child,#stock th:first-child{position:sticky;left:0;z-index:1;background:white}
+#stock th:first-child{z-index:3;background:#cce5ff}#stock th{z-index:2}
+@media(max-width:1310px){.two{grid-template-columns:1fr}}
+@media(max-width:980px){aside label{margin:4px 10px}#palette{margin:0;width:auto;display:inline-block}}
+@media(max-width:770px){#rows td:first-child,#bodyRows td:first-child,#head th:first-child{left:auto!important;position:static}#head th:first-child{position:sticky}#ranking .rank .line{flex-wrap:wrap}}
+aside a{font-size:17px;font-weight:600;background:#def0ff;color:#173b61;line-height:1.3;padding:13px 10px;margin:8px 0}
+aside a:hover{background:#beddff;color:#123962}
+aside a[aria-current]{background:#1664b3;color:#fff}
+#kpis article,#cards article,#cards button:not(.active){background:#e2f2ff;border-color:#b1d6fa}
+#cards button:not(.active):hover{background:#cbe7ff}
+#cards article{border-top-color:#529ae0;padding:10px 12px}
+#cards article small{font-size:clamp(14px,.94vw,17px);letter-spacing:normal;line-height:1.35}
+#cards article b{font-size:clamp(15px,1vw,18px);padding-top:6px;line-height:1.35;font-weight:700}
+@media(min-width:981px){aside{width:250px}body{padding-left:250px}}
+@media(max-height:560px){aside footer{display:none}}
+@media(max-height:650px){aside footer{display:none}}
+#trends{margin:16px 0}
+#trends summary{cursor:pointer;font-weight:650;font-size:19px;margin:0 0 6px}
+#trends p{font-size:14px;color:var(--muted);margin:5px 0 12px}
+#trendGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:12px}
+#trendGrid .panel{margin:0;min-width:0;padding:10px}
+#trendGrid h3{font-size:15px;margin:0 0 4px}
+#trendGrid svg{display:block;width:100%;max-height:166px;font:16px "Segoe UI",sans-serif;fill:var(--muted)}
+.trendScroll{overflow-x:auto}
+.trendKey{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.trendKey span:first-child{color:#155ac4}
+.trendKey span+span{color:#b54708}
+.trendKey span:before{content:"";display:inline-block;width:20px;border-top:3px solid;margin:0 6px 4px 0}
+#trendGrid rect.hit{fill:transparent;cursor:crosshair}
+#trendGrid rect.hit:hover,#trendGrid rect.hit:focus{fill:#405c9c18}
+#trendGrid output{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+#trendGrid{max-height:620px;overflow:auto}
+#trendGrid .trendKey{font-size:13px;gap:2px 6px}
+#trendGrid output{font-size:12px}
+#trendGrid .panel{padding:9px}
+#trendGrid svg{margin:auto}
+#staleCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:12px 0}
+#staleCards button{background:#eef5ff;color:var(--ink);padding:12px;text-align:left}
+#staleCards b{display:block;font-size:18px;margin:5px 0}
+#staleCards button.active,.filterBtn.active{color:white;background:var(--accent)}
+#staleRows td,#staleHead th{text-align:right}
+#staleRows td:nth-child(-n+3),#staleHead th:nth-child(-n+3){text-align:left}
+#staleHead th{cursor:pointer}
+#stock summary{font-size:17px;cursor:pointer;font-weight:650}
+#tableBox>summary{margin-bottom:12px}
+#stock .filterBtn{padding:2px 5px;margin-left:6px;font-size:13px}
+#pickValues{border:1px solid var(--line);border-radius:15px;width:min(420px,94vw);color:var(--ink);padding:16px}
+#pickValues::backdrop{background:#0c193738}
+#pickList{height:32vh;overflow:auto;margin:8px 0}
+#pickList label{display:flex;gap:7px;align-items:center;padding:5px;cursor:pointer}
+#pickList input{width:auto}
+#pickSearch{width:100%;margin:10px 0}
+#pickValues button{margin:3px}
+#stock #tableBox:has(#turnTools:not([hidden])) table{font-size:clamp(13px,.82vw,15px);line-height:1.23}
+#stock #tableBox:has(#turnTools:not([hidden])) #head th{font-size:clamp(12px,.8vw,14px);min-width:85px;line-height:1.2;padding:6px 5px}
+#stock #tableBox:has(#turnTools:not([hidden])) #bodyRows td{padding:6px 5px}
+#stock #tableBox:has(#turnTools:not([hidden])) #bodyRows small{font-size:12px;line-height:1.25;margin-top:2px}
+#stock #tableBox:has(#turnTools:not([hidden])) #head th:first-child,#stock #tableBox:has(#turnTools:not([hidden])) #bodyRows td:first-child{min-width:240px;max-width:295px}
+#stock #tableBox:has(#turnTools:not([hidden])) .badge{font-size:12px;padding:3px 6px}
+#lotCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+#lotCards article{background:#e2f2ff;border:1px solid #b1d6fa;padding:13px}
+#lotCards b{display:block;font-size:20px;margin:6px 0}
+#lotBox details{margin:10px 0}#lotBox button{margin:6px 0}
+#financeCards,.finPlots{display:grid;gap:10px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#financeCards article{background:#f3f7ff;border:1px solid var(--line);padding:12px}
+#financeCards article:first-child{background:#fff4e5;border-color:#f4d7a9}
+#financeCards b{display:block;font-size:clamp(17px,1.3vw,22px);margin:5px 0}
+#loanRate{width:98px;font-size:17px;margin:0 8px}
+#loanRate[aria-invalid=true]{border-color:#b33121}
+.finPlots{grid-template-columns:repeat(auto-fit,minmax(min(100%,525px),1fr))}
+.finPlots .box{min-width:0;padding:12px;border:1px solid var(--line)}
+.finPlots h3{font-size:17px;margin:0 0 6px}
+.finPlot{overflow-x:auto}
+.finPlot svg{display:block;width:100%;font:13px "Segoe UI",sans-serif;fill:var(--muted)}
+.finLegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.finLegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+#lotRows th,#lotRows td{min-width:118px;padding:7px;font-size:14px}
+#lotRows th:first-child,#lotRows td:first-child{min-width:134px}
+</style>
+<style>aside{overflow-y:auto}
+#pageWheel{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#f0f6ff66;pointer-events:none}
+#pageWheel[hidden]{display:none!important}
+#pageWheel>div{display:grid;justify-items:center;gap:9px;background:white;border:1px solid #d4deef;border-radius:20px;padding:18px 26px;box-shadow:0 12px 42px #0d254324;color:#19304b;font:600 15px "Segoe UI",sans-serif}
+#pageWheel svg{animation:rollTyre 1.15s linear infinite;filter:drop-shadow(0 2px 2px #14285033)}
+@keyframes rollTyre{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#pageWheel svg{animation:none}}
+[data-key]{display:inline-block;padding:3px 6px;border-radius:6px;transition:background .12s,box-shadow .12s}
+[data-key].lit{background:#e2eeff;box-shadow:inset 0 0 0 2px #528be4;color:#112e63}
+.trendKey [data-key="1"].lit{background:#fff1df;box-shadow:inset 0 0 0 2px #ee974c}
+rect[data-series].lit{stroke:var(--ink);stroke-width:1.5}
+.column.lit i{outline:2px solid var(--ink)}
+g[data-series].lit path,g[data-series].lit polyline{stroke-width:4}
+g[data-series].lit circle{stroke-width:3}
+</style>
+<div id="chartTip" hidden style="position:fixed;z-index:9999;pointer-events:none;padding:10px 14px;color:#fff;background:#12253af5;white-space:pre-line;line-height:1.6;font-size:14px;border-radius:10px;box-shadow:0 3px 14px #172b4c30;max-width:90vw"></div>
+<div id="pageWheel"  role="status"><div>
+<svg viewBox="-50 -50 100 100" width="70" height="70" aria-hidden="true">
+<defs>
+<linearGradient id="rimMetal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#93a6bd"/><stop offset=".76" stop-color="#f3f7ff"/><stop offset="1" stop-color="#738497"/></linearGradient>
+<path id="rimSpoke" d="M-5 0 -6 -12 -12 -30 -5 -31 0 -16 5 -31 12 -30 6 -12 5 0Z" fill="url(#rimMetal)" stroke="#697887" stroke-width=".6"/>
+</defs>
+<circle r="47" fill="#242c38" stroke="#121923" stroke-width="4" stroke-dasharray="5 1.6"/>
+<circle r="42" fill="none" stroke="#444d59" stroke-width="2"/>
+<circle r="31" fill="#121b26" stroke="url(#rimMetal)" stroke-width="5"/>
+<circle r="23" fill="#606d7e" stroke="#283646" stroke-width="3" stroke-dasharray="2 6"/>
+<path d="M15 -15Q29 0 15 15" stroke="#ea632e" stroke-width="6" fill="none"/>
+<use href="#rimSpoke"/><use href="#rimSpoke" transform="rotate(72)"/><use href="#rimSpoke" transform="rotate(144)"/><use href="#rimSpoke" transform="rotate(216)"/><use href="#rimSpoke" transform="rotate(288)"/>
+<circle r="9" stroke="url(#rimMetal)" stroke-width="4" fill="#244ba0"/>
+</svg>Загрузка…</div></div>
+<script>
+const loadingWheel=(()=>{
+ const wheel=document.getElementById('pageWheel')
+ let pending=1
+ function start(){pending++;wheel.hidden=false}
+ let destination=location.hash.split('/')[1]
+ window.addEventListener('hashchange',()=>{destination=location.hash.split('/')[1]})
+ function done(){
+  pending=Math.max(0,pending-1);wheel.hidden=!pending
+  if(!pending&&destination){
+   const target=document.getElementById(destination)
+   destination=null
+   if(!target||!target.closest('main:not([hidden])'))return
+   for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
+   const top=target.closest('details,.finPlots,.finControls,.box')||target
+   requestAnimationFrame(()=>{top.style.scrollMarginTop='14px';top.scrollIntoView({block:'start'})})
+  }
+ }
+ function switchTo(fn){
+  start()
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn()}finally{done()}}))
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)wheel.hidden=!pending})
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('aside a')
+  if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
+  if(a.pathname!==location.pathname){wheel.hidden=false;setTimeout(()=>{wheel.hidden=!pending},8000)}
+ })
+ return {start,done,switchTo}
+})()
+;(()=>{
+ const tip=document.getElementById('chartTip')
+ function hideTip(){tip.hidden=true}
+ window.addEventListener('scroll',hideTip,true)
+ window.addEventListener('blur',hideTip)
+ window.addEventListener('hashchange',hideTip)
+ document.addEventListener('pointerout',hideTip)
+ let last=[]
+ function highlight(nodes){
+  if(last.length===nodes.length&&last.every((v,i)=>v===nodes[i]))return
+  last.forEach(n=>n.classList.remove('lit'))
+  last=nodes
+  nodes.forEach(n=>n.classList.add('lit'))
+ }
+ function distance(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)
+ }
+ document.addEventListener('pointermove',e=>{
+  const svg=e.target.closest('.trendScroll svg,#managerRows svg')
+  let hits=[]
+  if(svg){
+   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+   let best=Infinity
+   for(const g of svg.querySelectorAll('g[data-series]')){
+    let prev=null,d=Infinity
+    for(const c of g.querySelectorAll('circle')){
+     const pos={x:c.cx.baseVal.value,y:c.cy.baseVal.value}
+     d=Math.min(d,distance(p,prev&&!c.hasAttribute('data-break')?prev:pos,pos))
+     prev=pos
+    }
+    if(d<best-.1){hits=[g];best=d}
+    else if(Number.isFinite(d)&&Math.abs(d-best)<.1)hits.push(g)
+   }
+  }else{
+   const bar=e.target.closest('[data-series]')
+   if(bar)hits=[bar]
+  }
+  const nodes=[]
+  for(const hit of hits){
+   const box=hit.closest('#managers,.box,.panel')
+   const key=box?.querySelector('[data-key="'+hit.dataset.series+'"]')
+   if(key)nodes.push(hit,key)
+  }
+  highlight(nodes)
+  const mark=e.target.closest('.hit,[data-month],.column[data-series],#managerRows svg rect')
+  const label=mark?.getAttribute('aria-label')||mark?.querySelector('title')?.textContent
+  if(!label){hideTip();return}
+  const title=mark.querySelector('title')
+  if(title){mark.setAttribute('aria-label',label);title.remove()}
+  mark.removeAttribute('title')
+  tip.textContent=label.split(' · ').join('\n')
+  tip.hidden=false
+  const x=e.clientX+16,y=e.clientY+15
+  tip.style.left=Math.max(4,x+tip.offsetWidth>innerWidth-6?e.clientX-tip.offsetWidth-14:x)+'px'
+  tip.style.top=Math.max(4,y+tip.offsetHeight>innerHeight-6?e.clientY-tip.offsetHeight-14:y)+'px'
+ })
+ document.addEventListener('pointerout',e=>{if(!e.relatedTarget)highlight([])})
+ window.addEventListener('blur',()=>highlight([]))
+})()
+</script>
+
+<style>
+body main>header:first-child h1{font:700 26px/1.25 "Segoe UI",sans-serif;margin:0}
+body main details.guide{display:block;margin:10px 0 15px;padding:0 14px;background:var(--soft,#f1f6ff);border:1px solid var(--line,#cadbf0);border-radius:12px;text-align:left;box-shadow:none}
+body main details.guide[hidden]{display:none!important}
+body main details.guide>summary,body main #method.guide>summary{display:list-item;color:var(--accent,#155ba3);font:600 15px/1.4 "Segoe UI",sans-serif;cursor:pointer;padding:10px 0;margin:0}
+body main details.guide p{font:400 15px/1.5 "Segoe UI",sans-serif;max-width:90ch;margin:0 0 12px;color:inherit}
+body main .panel,body main .box{border-radius:16px}
+body main :is(.panel,.box) h2,body main #turnTitle h2,body main details:is(.panel,.box)>summary{font:700 20px/1.35 "Segoe UI",sans-serif}
+</style>
+<style>
+#gridPicker{border:1px solid var(--line);border-radius:16px;width:min(440px,95vw);color:var(--ink);padding:18px;max-height:94vh;font:14px "Segoe UI",sans-serif}
+#gridPicker::backdrop{background:#10244250}
+#gridPicker button,.gridClear{font-size:14px;margin:4px 3px;padding:7px}
+#gridPicker input[type=search]{display:block;width:100%;margin:10px 0;padding:9px}
+#gridOptions{height:34vh;overflow:auto;margin:6px 0;border-block:1px solid var(--line)}
+#gridOptions label{display:flex;align-items:center;gap:9px;padding:6px;cursor:pointer;overflow-wrap:anywhere;color:inherit}
+#gridOptions label:hover{background:#edf4ff}
+#gridOptions input{width:auto;flex:none}
+#gridApply{background:var(--accent);color:white}
+body table thead th button.gridPick{display:inline-block;width:auto;min-width:19px;padding:1px 4px;margin:1px 0 1px 4px;background:#ffffffa8;color:#234672;font:600 13px "Segoe UI",sans-serif;border:1px solid #afc9e2;border-radius:5px;cursor:pointer;vertical-align:middle}
+body table thead th button.gridPick.on{background:var(--accent);color:white}
+</style>
+<dialog id="gridPicker" aria-labelledby="gridTitle">
+<strong id="gridTitle"></strong><br>
+<button id="gridUp">По возрастанию ↑</button><button id="gridDown">По убыванию ↓</button>
+<input id="gridSearch" type="search" placeholder="Поиск в столбце">
+<button id="gridAll">Выбрать найденные</button><button id="gridNone">Снять выбор</button>
+<div id="gridOptions"></div>
+<button id="gridApply">Применить</button><button id="gridReset">Сбросить</button><button id="gridCancel">Отмена</button>
+</dialog>
+<script>
+const gridFilters=(()=>{
+ const states=new Map(),el=id=>document.getElementById('grid'+id)
+ const monthNames='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' ')
+ const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
+ function key(v){
+  if(typeof v!=='string')return v
+  const [name,year]=v.toLowerCase().split(' '),i=monthNames.indexOf(name)
+  if(i>=0)return Number(year||0)*12+i
+  return v.replace(/^(\d\d)\.(\d\d)\.(\d{4})/,'$3-$2-$1')
+ }
+ function compare(x,y,d=1){
+  const blank=v=>v==null||v===''||v==='—'
+  if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
+  const a=key(x),b=key(y)
+  return d*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(a,b))
+ }
+ function choose(title,source,read,state,i,refresh,setSort){
+  const dialog=el('Picker'),list=el('Options'),search=el('Search')
+  const picked=new Set(state.filters.get(i)||[])
+  const options=[...new Set(source.map(r=>read(r,i)))].sort((a,b)=>compare(a,b))
+  let found=[],offset=0
+  const count=()=>el('Apply').textContent='Применить ('+picked.size+')'
+  function more(){
+   const last=Math.min(offset+120,found.length),fragment=document.createDocumentFragment()
+   while(offset<last){
+    const value=found[offset++],label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox';box.checked=picked.has(value)
+    box.onchange=()=>{if(box.checked)picked.add(value);else picked.delete(value);count()}
+    label.append(box,value);fragment.append(label)
+   }
+   list.append(fragment)
+  }
+  function show(){
+   const q=search.value.trim().toLowerCase().replace(/\s/g,'')
+   found=options.filter(v=>v.toLowerCase().replace(/\s/g,'').includes(q))
+   offset=0;list.replaceChildren();list.scrollTop=0;more();count()
+   if(!found.length)list.textContent='Нет совпадений'
+  }
+  el('Title').textContent=title
+  list.onscroll=()=>{if(list.scrollTop+list.clientHeight>=list.scrollHeight-60)more()}
+  search.value='';search.oninput=show
+  el('All').onclick=()=>{found.forEach(v=>picked.add(v));show()}
+  el('None').onclick=()=>{picked.clear();show()}
+  el('Cancel').onclick=()=>dialog.close()
+  el('Reset').onclick=()=>{state.filters.delete(i);dialog.close();refresh()}
+  el('Apply').onclick=()=>{if(picked.size)state.filters.set(i,picked);else state.filters.delete(i);dialog.close();refresh()}
+  el('Up').onclick=()=>{dialog.close();setSort(i,1)}
+  el('Down').onclick=()=>{dialog.close();setSort(i,-1)}
+  show();dialog.showModal();search.focus()
+ }
+ function table(scope,source,cell,refresh){
+  if(!states.has(scope))states.set(scope,{filters:new Map(),sort:-1,dir:1})
+  const state=states.get(scope)
+  const read=(r,i)=>{const v=cell(r,i);return v==null||v===''?'—':String(v)}
+  const active=state.filters.size>0
+  const rows=active?source.filter(r=>{
+   for(const [i,set] of state.filters)if(!set.has(read(r,i)))return false
+   return true
+  }):source.slice()
+  function mount(head,headers,setSort,selector='th'){
+   const wrap=head.closest('.scroll')
+   let clear=wrap.previousElementSibling
+   if(!clear?.classList.contains('gridClear')){
+    clear=document.createElement('button');clear.className='gridClear';wrap.before(clear)
+   }
+   clear.hidden=!active
+   clear.textContent='Сбросить фильтры таблицы · '+rows.length+' из '+source.length
+   clear.onclick=()=>{state.filters.clear();refresh()}
+   head.querySelectorAll('.gridPick').forEach(b=>b.remove())
+   head.querySelectorAll(selector).forEach((node,i)=>{
+    const th=node.closest('th'),btn=document.createElement('button'),set=state.filters.get(i)
+    btn.type='button';btn.className='gridPick'+(set?' on':'')
+    btn.title='Фильтр и сортировка — '+headers[i];btn.setAttribute('aria-label',btn.title)
+    btn.textContent=set?'▾ '+set.size:'▾'
+    btn.onclick=e=>{e.stopPropagation();choose(headers[i],source,read,state,i,refresh,setSort)}
+    th.append(btn)
+   })
+  }
+  function plain(head,headers,raw=cell){
+   const sort=(i,d)=>{state.sort=i;state.dir=d;refresh()}
+   head.querySelectorAll('th').forEach((th,i)=>{
+    th.textContent=headers[i]+(i===state.sort?(state.dir===1?' ↑':' ↓'):' ↕')
+    th.style.cursor='pointer'
+    th.onclick=()=>sort(i,i===state.sort?-state.dir:1)
+   })
+   if(state.sort>=0)rows.sort((a,b)=>compare(raw(a,state.sort),raw(b,state.sort),state.dir))
+   mount(head,headers,sort)
+  }
+  return {rows,mount,plain,active}
+ }
+ return {table,compare,clearTable:scope=>states.delete(scope),reset:()=>states.clear()}
+})()
+</script>
+<style>.demoMark{background:#e3f3ff;color:#153b66;border:1px solid #abd2fb;border-radius:12px;padding:10px 15px;margin:0 0 14px;font:14px/1.5 "Segoe UI",sans-serif}.demoMark span{display:block;font-weight:700;color:#1252a0;font-size:16px}
+#admin form,#admin input,#admin select,#admin button:not(.gridPick),#admin label,#adminLink,a[href$="#admin"]{display:none!important}
+</style><aside><div>Товарная матрица</div><label hidden style="display:block;margin:16px 0;min-width:0">Компания
+<select id="companyPicker" autocomplete="off" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;font:600 15px Segoe UI,sans-serif;color:#173b61;background:white;padding:8px;border-radius:8px"><option value="main" selected>ООО «Пример»</option></select></label>
+<script>
+function companyFile(name){
+ return currentCompany.textContent.replace(/[\\/:*?"<>|]/g,'_')+' — '+name
+}
+function companyBase(key){return key==='main'?'/':'/c/'+key+'/'}
+const companyPicker=document.getElementById('companyPicker')
+const currentCompany=companyPicker.querySelector('option[selected]')
+function restoreCompany(){
+ companyPicker.value=currentCompany.value
+ companyPicker.title=currentCompany.textContent
+}
+window.addEventListener('pageshow',restoreCompany)
+companyPicker.onchange=()=>{
+ const key=companyPicker.value
+ restoreCompany()
+ location.assign(companyBase(key)+location.pathname.split('/').pop()+location.hash)
+}
+</script><p>РАЗДЕЛЫ</p><a href="./index.html">Навигатор отчётов</a><a href="./index.html#movement">Движение товаров</a><a href="./index.html#inventory">Анализ запасов</a><a href="./sales.html#rub">Закуп и продажи</a><a href="./sales.html#dashboard">Анализ продаж</a><a href="./sales.html#revenue">Факторный анализ</a><a href="./sales.html#managers">Менеджеры</a><a href="./index.html#buyers">Покупатели</a><a href="./checks.html">Контроль данных</a><a href="./index.html#admin" id="adminLink">История данных</a><label>Цветовая тема<select id="palette"><option value="apple">Синяя</option><option value="google">Индиго</option></select></label><footer>Демо · только просмотр</footer></aside><style>
+aside{overflow-y:auto}
+#catalog{max-width:1550px;margin:auto}
+#catalog header{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;justify-content:space-between;align-items:center}
+#catalog h1{margin:0 0 5px}
+#catalog small{color:var(--muted);font-size:14px}
+#catalog input{width:min(100%,450px);height:45px;font-size:16px;padding:0 14px}
+#catalogGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px;align-items:start}
+#catalogGrid .directory{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;break-inside:avoid}
+#catalogGrid h2{margin:0;padding:14px 18px;background:var(--tint,#e5efff);font-size:19px}
+#catalogGrid a{display:block;text-decoration:none;padding:12px 42px 12px 18px;position:relative;color:inherit;border-top:1px solid var(--line);font-size:15px}
+#catalogGrid a:hover,#catalogGrid a:focus-visible{background:#f1f7ff;outline-offset:-3px}
+#catalogGrid b{display:block;font-size:16px;color:var(--accent);margin-bottom:3px}
+#catalogGrid a:after{content:'→';position:absolute;right:16px;top:14px;font-size:20px;color:var(--accent)}
+#catalogGrid [hidden]{display:none!important}
+</style><main id="catalog" hidden><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div><header><div><h1>Навигатор отчётов</h1><small id="foundReports" aria-live="polite"></small></div><input type="search" id="findReport" placeholder="Поиск по вопросу, например «скидки»" aria-label="Найти отчёт"></header><div id="catalogGrid"><div class="directory"><h2>Анализ продаж</h2><a href="./sales.html#dashboard/kpis" data-keywords="маржа прибыль выручка средняя цена"><b>Главные показатели</b>Сколько продали и сколько заработали до прочих расходов?</a><a href="./sales.html#dashboard/moneyTitle" data-keywords="динамика сезонность графики падение продаж"><b>Продажи по месяцам</b>Когда выросли или упали продажи в рублях и штуках?</a><a href="./sales.html#dashboard/inventory" data-keywords="запас склад"><b>Динамика запасов</b>Как менялись остатки на складах в штуках?</a><a href="./sales.html#dashboard/prices" data-keywords="менеджеры скидка скидки минимум аномалии"><b>Цены и скидки</b>Кто продавал дешевле средней цены и на сколько?</a></div><div class="directory"><h2>Факторный анализ</h2><a href="./sales.html#revenue/rankTitle" data-keywords="менеджеры снижение"><b>Изменение выручки</b>Какие бренды, группы и подразделения дали рост или падение продаж?</a><a href="./sales.html#revenue/factorPanel" data-keywords="факторы причины падение продаж почему упала выручка"><b>Влияние количества и цены</b>Сколько рублей добавили или отняли изменения цены и количества?</a></div><div class="directory"><h2>Менеджеры</h2><a href="./sales.html#managers/managers" data-keywords="сотрудники рейтинг"><b>Продажи по менеджерам</b>Кто продал больше и как изменилась выручка каждого?</a><a href="./sales.html#managers/agePanel" data-keywords="старые запасы неликвиды 90 дней залежалось"><b>Продажи без недавних закупок</b>Кто продаёт товары, которые давно не пополняли?</a><a href="./sales.html#managers/mixPanel" data-keywords="артикул дата закупки"><b>Ассортимент менеджеров</b>Какие товары продаёт менеджер и когда их закупали?</a></div><div class="directory"><h2>Анализ запасов</h2><a href="./index.html#inventory/lotBox" data-keywords="остатки себестоимость"><b>Стоимость запасов</b>Сколько денег вложено в товары на конец периода?</a><a href="./index.html#inventory/financePeriod" data-keywords="проценты замороженные деньги ставка финансирование неликвиды"><b>Замороженный капитал</b>Сколько стоил бы кредит на товары без движения?</a><a href="./index.html#inventory/stockYears" data-keywords="динамика замороженный капитал"><b>Запасы и неликвиды на графиках</b>Как менялась стоимость всех запасов и товаров без движения?</a><a href="./index.html#inventory/lotRows" data-keywords="стоимость остатки"><b>Запасы по месяцам</b>Какую долю запасов составляют неликвиды в каждом месяце?</a><a href="./index.html#inventory/marketRows" data-keywords="склады отгрузка"><b>Маркетплейсы</b>Сколько товара находится на каждой площадке?</a><a href="./index.html#inventory/staleDetail" data-keywords="залежалось старые запасы неликвиды"><b>Товары без движения</b>Что лежит от 90 дней и сколько это стоит?</a><a href="./index.html#inventory/turnTitle" data-keywords="дни скорость залежалось без продаж"><b>Оборачиваемость</b>Какие товары продаются быстро, а какие медленно?</a></div><div class="directory"><h2>Закуп и продажи</h2><a href="./sales.html#rub/buyPanel" data-keywords="внутригрупповые"><b>Закупки в рублях и штуках</b>Сколько поступило от внешних поставщиков и внутри холдинга?</a><a href="./sales.html#rub/tablePanel" data-keywords="группы бренды менеджеры артикулы"><b>Сравнение продаж</b>Как изменились выручка, количество и средняя цена по товарам?</a></div><div class="directory"><h2>Движение товаров</h2><a href="./index.html#movement/trends" data-keywords="линии группы бренды"><b>Закупки и продажи на графиках</b>Когда закупали больше, чем продавали?</a><a href="./index.html#movement/tableBox" data-keywords="поступления количество"><b>Движение по месяцам</b>Сколько штук поступило и сколько продали?</a></div><div class="directory"><h2>Покупатели</h2><a href="./index.html#buyers" data-keywords="топ контрагенты клиенты покупатели выручка рейтинг частота тренд"><b>ТОП-50 покупателей</b>Кто покупает чаще и сколько приносит каждое подразделение?</a></div><div class="directory"><h2>Контроль данных</h2><a href="./checks.html" data-keywords="ошибки аномалии сверка"><b>Проверка отчётов</b>Где есть расхождения, необычные продажи или возвраты?</a></div></div></main>
+<script>
+;(()=>{
+ const input=document.getElementById('findReport')
+ const norm=v=>v.toLowerCase().replaceAll('ё','е').match(/[а-яa-z0-9]+/g)||[]
+ function search(){
+  const words=norm(input.value).filter(w=>w.length>1)
+  let n=0
+  for(const box of document.querySelectorAll('#catalogGrid .directory')){
+   for(const a of box.querySelectorAll('a')){
+    const keys=norm([box.firstChild.textContent,a.firstChild.textContent,a.lastChild.textContent,a.dataset.keywords].join(' '))
+    a.hidden=!words.every(w=>keys.some(k=>k.startsWith(w.length>5?w.slice(0,-1):w)))
+    if(!a.hidden)n++
+   }
+   box.hidden=!box.querySelector('a:not([hidden])')
+  }
+  document.getElementById('foundReports').textContent=n?'Отчётов и разделов — '+n+' · Выберите вопрос, чтобы открыть отчёт':'Ничего не найдено. Попробуйте «запасы» или «выручка».'
+ }
+ input.oninput=search
+ input.onkeydown=e=>{if(e.key==='Enter')document.querySelector('#catalogGrid a:not([hidden])')?.click()}
+ search()
+})()
+</script>
+<style>
+#buyers .buyerLayout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(280px,2fr);align-items:center;gap:24px}
+#buyers .buyerDisk{width:min(100%,255px);margin:auto;display:block}
+#buyerLegend button{display:flex;width:100%;align-items:center;text-align:left;gap:10px;border:none;border-bottom:1px solid var(--line);border-radius:0;white-space:normal;padding:8px}
+#buyerLegend b{margin-left:auto;white-space:nowrap}
+#buyerLegend i{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+#buyers svg path{cursor:pointer}
+#buyers svg path:hover{opacity:.7}
+#buyers td,#buyers th{font-size:15px;padding:8px;text-align:right}
+#buyers td:first-child,#buyers th:first-child{text-align:left;min-width:190px;white-space:normal}
+#buyers .buyerTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+#buyers .buyerTools select{max-width:min(340px,80vw)}
+#buyerAlert{border-left:4px solid #d68b1a;background:#fff4da;padding:12px;margin:12px 0}
+#buyerStats{display:flex;gap:12px;flex-wrap:wrap}
+#buyerStats article{flex:1;min-width:160px;padding:12px;font-size:14px}#buyerStats b{display:block;font-size:22px}
+#buyers .buyerTools h2{margin-right:auto}
+@media(max-width:720px){#buyers .buyerLayout{grid-template-columns:1fr}}
+#deptCards .deptBox{margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0;align-self:start;font-variant-numeric:tabular-nums;container-type:inline-size}
+#deptCards .deptLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,24%) minmax(85px,17%);gap:12px;align-items:center;padding:11px 15px;font-size:14px;border-top:1px solid #e1eafa}
+#deptCards .deptLine span{overflow-wrap:anywhere}
+#deptCards .deptLine span+span{text-align:right;white-space:nowrap}
+#deptCards .deptTotal{background:#e4f1ff;color:#153660;grid-template-columns:1fr auto;font-size:16px;font-weight:650;border:0}
+#deptCards .deptTotal small{display:inline;font-size:11px;font-weight:400;margin-right:5px}
+#deptCards .deptLabels{background:#f5f8fc;color:#475976;font-size:13px;padding-block:7px}
+#deptCards .deptShare{position:relative;color:#175eb2;padding-bottom:6px}
+#deptCards .deptShare:after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;border-radius:3px;background:linear-gradient(to right,#2378c5 var(--pct),#e7eef8 var(--pct))}
+#deptCards .deptAmount{font-weight:600}
+@container (max-width:450px){#deptCards .deptLine{padding:9px;gap:6px;font-size:12px;grid-template-columns:1fr auto 57px}#deptCards .deptTotal{grid-template-columns:1fr auto}}
+#buyerOverview{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:14px;align-items:start;margin:12px 0}
+#buyerOverview>.panel{margin:0;padding:0;box-shadow:none;border:none;min-width:0;container-type:inline-size}
+#buyerOverview #buyerStats{display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:6px}
+#buyerOverview #buyerStats article{min-width:0;font-size:12px;padding:12px 6px;background:#edf6ff;border-radius:10px;text-align:center}
+#buyerOverview #buyerStats b{font-size:clamp(14px,1.2vw,20px);white-space:nowrap}
+#buyerTrendBox{min-width:0}
+#buyerTrendBox h2{margin:20px 0 6px;font-size:17px}
+#buyerTrend svg{width:100%;display:block}
+#buyerTrendKey,#buyerTrendRead{font-size:13px;font-weight:600}
+#buyerTrendRead{padding:7px;background:#eff5fc;border-radius:7px;text-align:center}
+#buyerTrendBox p{font-size:12px}
+#buyerOverview{container-type:inline-size}
+@container (max-width:1000px){#buyerOverview #buyerStats{grid-template-columns:1fr 1fr}#buyerStats article:nth-child(2){grid-row:2;grid-column:1/-1}}
+#buyerStats article{padding:20px 15px}
+#buyerStats article b{font-size:clamp(17px,1.5vw,23px);margin-top:7px}
+#buyers .buyerLayout{grid-template-columns:minmax(125px,26%) 1fr;gap:10px}
+#buyerLegend button,#buyerLegend .legendHead{display:grid;grid-template-columns:10px minmax(70px,1fr) 64px 120px 56px;gap:6px;padding:6px 4px;width:100%;font-size:12px;line-height:1.3;min-height:0;height:auto;text-align:right;font-variant-numeric:tabular-nums}
+#buyerLegend span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+#buyerLegend .legendHead{color:#536580;background:#eff5fc;font-weight:600}
+#buyerLegend button span{font-size:12px}
+#buyerPieMore{font-size:12px;margin-top:8px}
+#buyerPieMore summary{font-size:12px}
+#deptCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,345px),1fr));gap:6px 9px}
+#deptCards summary.deptTotal{cursor:pointer;margin:0;padding:7px 9px;gap:6px;font-size:13px;line-height:1.3}
+@container(max-width:310px){#deptCards summary.deptTotal{grid-template-columns:1fr;gap:3px}}
+#deptCards summary.deptTotal span:first-child:before{content:"▸ ";color:#175eb2}
+#deptCards details[open] summary.deptTotal span:first-child:before{content:"▾ "}
+#deptCards .deptLine:not(.deptTotal){font-size:12px;padding:6px 8px;gap:6px;grid-template-columns:1fr auto 53px}
+#deptCards .deptLine span:first-child{line-height:1.3}
+@container (max-width:600px){#buyers .buyerLayout{grid-template-columns:1fr}#buyers .buyerDisk{max-width:150px}}
+@container (max-width:400px){#buyerLegend button,#buyerLegend .legendHead{grid-template-columns:8px 1fr 56px 93px 46px;gap:3px;font-size:10px}#buyerLegend button span{font-size:10px;white-space:normal}}
+@media(max-width:1080px){#buyerOverview{grid-template-columns:1fr}}
+#newDeptRows button,#lossDeptRows button{border:none;background:transparent;color:#135ea9;text-decoration:underline;text-underline-offset:3px;padding:3px;font:inherit;white-space:normal;text-align:left;height:auto}
+#newDeptRows tr.chosen td,#lossDeptRows tr.chosen td{background:#dcedff}
+#lossDeptRows td:nth-child(3){color:#aa372e;font-weight:600}
+#buyers #lossRows td:nth-child(3){min-width:165px;max-width:285px;white-space:normal;text-align:left;overflow-wrap:anywhere}#newBar,#lossBar{scroll-margin-top:70px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#newTitle,#lossTitle{cursor:pointer;font-size:17px;font-weight:650;color:var(--accent)}
+#buyers #buyerHead th,#buyers #buyerRows td{font-size:13px;padding:6px}
+#buyers #buyerHead th[colspan],#buyers #buyerHead tr:nth-child(2) th{text-align:center;min-width:80px}
+#buyers #buyerHead tr:nth-child(2) th:first-child{min-width:80px}
+#buyers #buyerRows td:nth-child(n+4){white-space:nowrap}
+#coverRows tr:first-child td{background:#e3efff;font-weight:700}
+#coverRows td:nth-child(n+2){white-space:nowrap}
+#coverRows .gain{color:#057357;font-weight:600}
+#coverRows .shortfall{color:#af3526;font-weight:600}
+#buyers :is(#newCustomerTable,#coverageTable){width:100%;min-width:0;table-layout:fixed}
+#buyers :is(#newCustomerTable,#coverageTable) :is(th,td){min-width:0;padding:6px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:13px}
+#buyers #newCustomerTable th:nth-child(1){width:23%}
+#buyers #newCustomerTable th:nth-child(2){width:13%}
+#buyers #newCustomerTable th:nth-child(3){width:24%}
+#buyers #newCustomerTable th:nth-child(4){width:14%}
+#buyers #newCustomerTable th:nth-child(5){width:11%}
+#buyers #newCustomerTable :is(th,td):nth-child(3){text-align:left}
+#buyers #coverageTable :is(th,td){font-size:clamp(11px,.78vw,13px);padding:6px 3px}
+#buyers #coverageTable th:first-child{width:13%}
+#buyers #coverageTable th:nth-child(n+2):nth-child(-n+4){width:5.1%}
+#buyers #coverageTable th:nth-child(8){width:8%}
+#buyers #coverageTable th{hyphens:auto}
+#buyers #coverageTable .gridPick{margin:0;padding:0;width:15px;height:17px}
+</style>
+<main id="buyers" hidden><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div>
+<header><h1>Покупатели</h1><a href="./index.html#admin">История данных</a></header>
+<div id="buyerAlert" hidden></div>
+<details class="guide"><summary>Как читать отчёт</summary><p>Объединяем покупки по ИНН. Если его нет, используем название. Считаем месяцы с положительной выручкой. АППГ — аналогичный период прошлого года. Сравниваем одинаковые месяцы 2026 и 2025 годов. Разницу в штуках или рублях делим на соответствующий показатель 2025 года и умножаем на 100%. На графике месяцы идут с января по декабрь в пределах выбранных месяцев. Для сравнения показываем оба года. Пропуск выгрузки разрывает линию, ноль означает отсутствие продаж в загруженном месяце. У каждой строки свой масштаб.</p></details>
+<div id="buyerArea" hidden>
+<div class="buyerTools"><label>С месяца<select id="buyerFrom"></select></label><label>По месяц<select id="buyerTo"></select></label><label>Подразделение<select id="buyerDept"></select></label><label>Покупатель или ИНН<input type="search" id="buyerFind" placeholder="Введите название"></label><button id="buyerReset">Сбросить</button></div>
+<div id="buyerOverview" class="panel"><div id="buyerTrendBox"><div id="buyerStats"></div>
+<h2>Покупатели по месяцам</h2>
+<div id="buyerTrendKey"><span style="color:#087969">┄┄ 2025</span>　<span style="color:var(--accent)">━━ 2026</span></div>
+<div id="buyerTrend"></div><div id="buyerTrendRead"></div>
+<p>За месяц считаем один раз каждого покупателя с положительной суммой покупок после возвратов. Разрыв линии означает, что нет выгрузки.</p></div>
+<details class="panel" open><summary>Доля подразделений в выручке</summary>
+<p>В каждом подразделении покупателя считаем один раз. Он может покупать в нескольких подразделениях. Нажмите на сектор или название, чтобы увидеть ТОП-5 прямо под диаграммой. Повторное нажатие снимает отбор.</p>
+<div class="buyerLayout"><div id="buyerPie"></div><div id="buyerLegend"></div></div><div id="pieLeaders" hidden aria-live="polite">
+<div class="buyerTools"><h2 id="pieTitle"></h2><button id="pieClear">Все подразделения</button></div>
+<div style="max-height:340px;overflow:auto" id="pieList"></div></div>
+<details id="buyerPieMore"><summary>Состав группы «Остальные»</summary><p id="buyerPieNote"></p></details></details></div>
+<details class="panel" open><summary>Изменение выручки по подразделениям · ушедшие, новые и действующие покупатели</summary>
+<div class="buyerTools"><h2 id="coverResult"></h2><button id="coverExcel">Скачать Excel</button></div>
+<p id="coverNote"></p>
+<details class="guide"><summary>Как складывается изменение выручки</summary>Делим выручку новых покупателей на выручку ушедших и умножаем на 100%. При 100% потери покрыты полностью. Прочерк означает, что потерь не было. Разница в рублях показывает, сколько осталось сверх потерь или сколько не хватило. В процент компенсации входят только новые и ушедшие покупатели.
+<p>Действующие покупатели покупали у компании в обоих периодах. Для каждого сравниваем выручку в подразделении и отдельно складываем все прибавки и все снижения, без порога. При смене подразделения рост виден в одном, снижение в другом. В итоговой строке складываем результаты подразделений.</p>
+<p>Общее изменение = новые минус потери + рост + снижение + прочее. Снижение уже показано со знаком минус. В «Прочее» попадают остальные изменения, например возвраты без покупок или возобновление покупок после перерыва. Суммы округлены до рублей.</p>
+<p>Ушедшие покупали в сравниваемые месяцы 2025 года и не покупали ни в одном подразделении в те же месяцы 2026 года. Клиентов только с возвратами в 2026 году исключаем. Новые впервые купили в выбранном периоде 2026 года после полного года без покупок. Выручку распределяем по месту продажи с учётом возвратов. В итоге каждого клиента считаем один раз, даже если он покупал в нескольких подразделениях.</p></details>
+<div class="scroll" style="max-height:430px"><table id="coverageTable"><thead id="coverHead"></thead><tbody id="coverRows"></tbody></table></div></details>
+<details class="panel" open><summary>Потерянные покупатели и снижение закупок · 2026 к 2025</summary>
+<div class="buyerTools"><label>Сравнивать <select id="lossMetric"><option value="v">Сумму покупок, ₽</option><option value="q">Количество, шт.</option></select></label>
+<label>Снижение от, % <input id="lossLimit" type="number" min="1" max="100" value="30" style="width:84px"></label>
+</div>
+<div class="buyerTools"><h2>Потери по подразделениям</h2><button id="lossDeptExcel">Сводка в Excel</button></div>
+<p id="lossMonths"></p>
+<p>Нажмите на подразделение, чтобы увидеть весь список, или на число потерянных — только тех, кто перестал покупать у компании. Суммы показывают снижение по этим клиентам без учёта роста у других. Один клиент может встречаться в нескольких подразделениях.</p>
+<div class="scroll" style="max-height:355px"><table><thead id="lossDeptHead"></thead><tbody id="lossDeptRows"></tbody></table></div>
+<details id="lossBar" open><summary id="lossTitle"></summary><div class="buyerTools"><button id="lossBack">Снять отбор</button><button id="lossExcel">Список в Excel</button></div>
+<p id="lossInfo"></p>
+<details class="guide"><summary>Кого проверяем</summary>Последнюю покупку ищем во всех подразделениях до конца выбранного периода, включая месяцы до его начала. Учитываем положительный итог в штуках или рублях. Если покупали в последнем месяце, прошло 0 месяцев, в предыдущем — 1. В столбце «Подразделение» указаны места покупок за сравниваемые месяцы 2025 года. Берём месяцы выбранного периода, для которых есть полные отчёты за оба года. Сравниваем тех, у кого итог за 2025 год положительный. Проверяем покупки по всем подразделениям, чтобы заметить переход в другое подразделение. Возвраты уменьшают итог. По месячным итогам нельзя увидеть покупки, полностью перекрытые возвратами. Сопоставляем по ИНН, при его отсутствии — по названию. Смену названия стоит проверить вручную.</details>
+<div class="scroll"><table><thead id="lossHead"></thead><tbody id="lossRows"></tbody></table></div></details></details>
+
+<details class="panel" open><summary>Новые покупатели · 2026</summary>
+<div class="buyerTools"><h2>Новые покупатели по подразделениям</h2><button id="newDeptExcel">Сводка в Excel</button></div>
+<p id="newNote"></p>
+<details class="guide"><summary>Кого считаем новым покупателем</summary>Проверяем всю компанию за 2025 год. Если покупок не было, а первая покупка 2026 года попала в выбранный период, включаем клиента в отчёт. Покупкой считаем положительный итог в штуках или рублях за месяц по подразделению. Учитываем возвраты в суммах и количестве. Каждый клиент учитывается один раз в общем итоге и один раз в каждом подразделении, где покупал. В списке указан первый месяц покупки по компании.</details>
+<p>Нажмите на название подразделения или число покупателей, чтобы увидеть список ниже.</p>
+<div class="scroll" style="max-height:355px"><table><thead id="newDeptHead"></thead><tbody id="newDeptRows"></tbody></table></div>
+<details id="newBar"><summary id="newTitle"></summary>
+<div class="buyerTools"><button id="newBack">Снять отбор</button><button id="newListExcel">Список в Excel</button></div>
+<div class="scroll"><table id="newCustomerTable"><thead id="newListHead"></thead><tbody id="newListRows"></tbody></table></div></details></details>
+<details class="panel" open><summary>Рейтинг покупателей</summary>
+<div class="buyerTools"><h2 id="buyerCaption"></h2><select id="buyerTop" aria-label="Размер рейтинга"><option value="50">ТОП-50 по выручке</option><option value="0">Все покупатели</option></select><button id="buyerExcel">Скачать Excel</button></div>
+<div id="buyerErr"></div><p id="buyerNote"></p>
+<div class="scroll"><table><thead id="buyerHead"></thead><tbody id="buyerRows"></tbody></table></div>
+<div class="buyerTools"><button id="buyerPrev">Назад</button><span id="buyerPage"></span><button id="buyerNext">Далее</button></div></details>
+<details class="panel" open><summary>ТОП-5 покупателей каждого подразделения</summary>
+<p>Доля показывает, какую часть выручки подразделения принёс покупатель. Период и поиск учитываются и в общей сумме, и в рейтинге.</p>
+<div class="buyerTools"><select id="deptMode" aria-label="Отбор подразделений"><option value="group">Как на диаграмме</option><option value="first">Три крупнейших</option><option value="all">Все по отдельности</option></select><input id="deptQuery" type="search" placeholder="Найти подразделение"><button id="deptToggle">Развернуть все</button></div>
+<div id="deptCards"></div></details>
+<details class="panel" open><summary>Сравнение подразделений</summary>
+<div class="buyerTools"><p>Средняя сумма — выручка за период, делённая на число клиентов. Чем выше доля ТОП-10, тем сильнее зависимость от крупных покупателей.</p><button id="deptCmpExcel">Скачать Excel</button></div>
+<div class="scroll"><table><thead id="deptCmpHead"></thead><tbody id="deptCmpRows"></tbody></table></div></details>
+</div></main>
+<main id="admin" hidden><style>#admin>*:not(.demoMark){display:none!important}</style><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div>
+<header><h1>История данных</h1><button id="bothLogs" disabled>Все истории в Excel</button></header><details class="guide" ><summary>Как обновить отчёты</summary><p>Сначала проверьте компанию. Выберите нужный вид отчёта и загрузите файл из 1С. После загрузки проверьте месяц и итог в истории. Расхождения смотрите в разделе «Контроль данных».</p></details><div id="logError" role="alert"></div>
+<section class="panel"><h2>Компании</h2>
+<p>Сейчас выбрана компания <strong id="activeName"></strong>. Загрузки, проверки и удаление действуют только для неё. Переключайтесь между компаниями слева.</p>
+<form id="companyForm"><input id="companyName" aria-label="Название компании" required maxlength="80" placeholder="Название компании">
+<button value="add">Добавить компанию</button><button value="rename">Переименовать текущую</button></form>
+<p id="companyStatus" role="status"></p></section>
+<div class="panel">
+<h2>Себестоимость товаров · ведомость по партиям</h2>
+<p>XLSX за один или несколько полных месяцев. Включите перемещения, суммы с НДС и группировку «Период, месяц» для нескольких месяцев. Даты определяются автоматически. Повторные месяцы не загружаются.</p>
+<form id="lotForm"><input type="file" id="lotFile" required accept=".xlsx" aria-label="Ведомость по партиям"><button disabled id="lotButton">Загрузить партии</button></form>
+<p role="status" id="lotMsg"></p><details><summary>История загрузки и остатки по партиям</summary><div id="lotLog"></div></details>
+</div><div class="panel"><h2>Ведомость товаров организации</h2>
+<p>Выберите один полный месяц. В файле XLSX должна быть группировка «Период месяц» над товарами. Остатки сверяются с соседними месяцами по каждому складу и товару.</p>
+<form id="statementForm"><input type="month" id="statementMonth" required aria-label="Месяц ведомости"><input id="statementFile" type="file" accept=".xlsx" required aria-label="Ведомость товаров"><button id="statementButton" disabled>Загрузить ведомость</button></form>
+<p role="status" id="statementMsg"></p><details><summary>Ведомости и остатки по месяцам</summary><div id="statementLog"></div></details>
+</div><div class="panel">
+<h2>Архив складского движения</h2><p>Для оборачиваемости по организации старые файлы движения не требуются.</p>
+<p>Выберите месяц и загрузите файл «Движение товара» в формате XLSX.</p>
+<form id="form"><input type="month" id="month" min="2025-01" required><input type="file" id="file" accept=".xlsx" required><button id="submitBtn">Загрузить XLSX</button></form><div id="msg"></div>
+<details id="upload"><summary>История импорта</summary><div id="log"></div></details>
+</div>
+<div class="panel"><h2>Покупатели</h2>
+<p>Полный отчёт «Продажи по контрагентам» с НДС за один или несколько месяцев. Включите период, подразделение, контрагента, ИНН, количество и выручку. Проверьте выбранную компанию.</p>
+<form id="buyerForm"><input id="buyerFile" required type="file" accept=".xlsx"><button id="buyerSend">Загрузить XLSX</button></form>
+<p id="buyerMsg" role="status"></p><details><summary>Загруженные месяцы и файлы</summary><p style="white-space:pre-line" id="buyerLog"></p></details></div>
+<div class="panel"><h2>Анализ продаж</h2>
+<p>Выберите месяц и один файл XLSX — «Продажи по менеджерам» с подразделениями или «Продажи шин» со складами. Повторная загрузка заменяет весь месяц.</p>
+<form id="salesForm"><input aria-label="Месяц продаж" type="month" id="salesMonth" min="2025-01" max="2026-12" required><input aria-label="Файл продаж" type="file" id="salesFile" accept=".xlsx" required><button id="salesSubmit" disabled>Загрузить XLSX</button></form>
+<div role="status" id="salesMsg"></div>
+<details id="salesHistory"><summary>История загрузок</summary><p>Для исходных загрузок дата и имя файла не сохранялись. При повторной загрузке в отчёте используется последняя версия месяца.</p>
+<div id="salesLog"></div></details>
+<a href="./sales.html">Открыть анализ продаж</a></div>
+<section class="panel">
+<h2>Динамика закупок</h2>
+<p>Выберите месяц и полный XLSX холдинга с колонкой «Организация», суммами с НДС и настройкой «Исключать перемещения — Нет». После проверки файла выберите получателя закупок.</p>
+<form id="purchaseForm">
+<input id="purchaseMonth" aria-label="Месяц закупок" type="month" min="2025-01" required>
+<input id="purchaseFile" aria-label="Файл закупок" type="file" accept=".xlsx" required>
+<select id="purchaseOrg" aria-label="Организация в 1С" hidden disabled required></select>
+<button id="purchaseSubmit" disabled>Проверить XLSX</button></form>
+<p role="status" id="purchaseMsg"></p>
+<h3>Поступления по организации</h3><div id="orgTotals"></div><h3>Сверка с движением товара</h3>
+<p>Ниже показана только складская сверка. В отчётах по организации учитываются все её поступления независимо от сверки. Внешними считаем прямые документы приобретения. Для внутригрупповых учитываем стоимость передачи один раз. Перемещения подтверждают маршрут. Цены поставщика могут отличаться от стоимости передачи.</p>
+<div id="purchaseTotals"></div>
+<p><a href="./checks.html#purchases">Расхождения в «Контроле данных»</a></p>
+<details id="purchaseDetails"><summary>Сверка по документам и товарам</summary><label>Месяц <select id="purchasePeriod"></select></label> <label>Результат <select id="purchaseKind"></select></label><p>Суммы в строках с расхождениями и вне сверки показаны для проверки. В подтверждённый итог они не включены.</p><div id="purchaseLines"></div></details>
+<details><summary>История загрузок закупок</summary><p>Результаты на момент импорта. После изменения движения актуальная сверка показана выше.</p><div id="purchaseLog"></div></details>
+</section>
+<section class="panel">
+<h2>Удаление данных</h2>
+<p>Можно удалить один месяц из выбранного отчёта вместе с историей его загрузок. Пропуск месяца может повлиять на расчёт остатков.</p>
+<p>Полная очистка удалит все отчёты, историю загрузок и журнал проверок выбранной компании. Для переключения между компаниями удалять данные не нужно. Перед удалением сервис сохранит копию всех баз в папке «Резервные копии». Исходные файлы Excel останутся на диске.</p>
+<form id="cleanup">
+<select id="scope" aria-label="Что удалить" required disabled><option value="">Что удалить?</option><option value="lots">Ведомость по партиям за месяц</option><option value="statement">Ведомость товаров за месяц</option><option value="stock">Движение товара за месяц</option><option value="sales">Продажи в рублях за месяц</option><option value="purchase">Закупки за месяц</option><option value="all">Все данные компании</option></select>
+<select id="removeMonth" aria-label="Месяц удаления" required hidden disabled></select>
+<button id="deleteBtn" style="background:#ac2432;color:white" disabled>Удалить…</button>
+</form>
+<p id="deleteStatus" role="status" style="overflow-wrap:anywhere"></p>
+</section>
+</main>
+<main id="stock" hidden><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div><header><h1>Движение товаров</h1></header><details class="guide" id="moveGuide"><summary>Как читать движение товаров</summary><p>Синяя линия показывает закупки у сторонних поставщиков, оранжевая — продажи за вычетом возвратов. В таблице к внешним закупкам добавляем поступления от компаний холдинга. Разрыв линии означает, что нет данных.</p></details><details class="guide" id="stockGuide" hidden><summary>Сколько денег вложено в запасы</summary><p>Берём стоимость оставшихся товаров с НДС. В неё уже входят товары на маркетплейсах. Отдельно показываем, сколько стоят товары без движения 90 дней и дольше. У сезонных шин такой перерыв может быть обычным.</p></details>
+<section class="filters"><label>Источник<select id="basis"><option value="company">По организации</option><option value="stock">Архив складского движения</option></select></label><label>С месяца<select id="from"></select></label><label>По месяц<select id="to"></select></label>
+<label>Подразделение / склад<select id="wh"></select></label><label>Бренд<select id="brand"></select></label><label>Товар или артикул<input id="q" placeholder="Поиск по товару или артикулу"></label></section>
+<nav><button>По подразделениям</button><button>По брендам</button><button>По товарам</button><button>Оборачиваемость</button>
+<select id="status" aria-label="Темп продаж"><option>Все товары</option><option>Быстро</option><option>Умеренно</option><option>Медленно</option><option>Без продаж</option><option>Нет запаса</option></select></nav>
+<div id="lotSection" hidden>
+<label>Источник остатков <select id="balanceSource"><option value="lots">Партии товаров · шт. и ₽</option><option value="statement">Ведомость товаров · шт.</option></select></label>
+<div class="panel" id="lotBox">
+<h2>Стоимость запасов на конец периода</h2><div id="lotCards"></div>
+<div class="finControls"><h2>Финансирование неликвидов · <span id="financePeriod"></span></h2>
+<label>Ставка по кредиту, % годовых <input id="loanRate" inputmode="decimal" value="20" autocomplete="off" aria-describedby="rateHint"></label><small id="rateHint"></small></div>
+<div id="financeCards" aria-live="polite"></div>
+<details class="guide" ><summary>Сколько стоит держать товар без движения</summary><p>Представьте, что всю эту сумму взяли в кредит на год. Умножаем стоимость товаров без движения на годовую ставку. Для оценки за месяц делим результат на 12. При ставке 20% каждый миллион рублей обходится примерно в 16 667 ₽ в месяц.</p></details><div class="finPlots"><div class="box"><h3>Динамика стоимости запасов</h3><div id="stockYears"></div></div>
+<div class="box"><h3>Динамика замороженного капитала</h3><div id="idleYears"></div></div></div>
+<details class="guide" ><summary>Как сравнить графики и доли</summary><p>Слева — стоимость всех запасов на конец месяца. Справа — часть этой суммы без движения. Для каждой доли делим стоимость соответствующих товаров на стоимость всех запасов месяца и умножаем на 100. В начале истории данных для оценки может не хватать. Прочерк означает пропуск.</p></details>
+<details open><summary>Запасы по месяцам</summary><div id="lotRows"></div></details>
+<details><summary>Маркетплейсы по складам</summary><div id="marketRows"></div></details></div></div>
+<div id="staleBox"  class="panel" hidden>
+<h2>Неликвиды · запасы без движения</h2>
+<details class="guide" id="idleHelp"><summary>Как считаем дни без движения</summary><p id="staleInfo"></p></details><div id="staleCards"></div>
+<details id="staleDetail"><summary>Товары без движения</summary>
+<section style="justify-content:space-between"><p id="staleCount"></p><button id="staleExcel">Скачать Excel</button></section>
+<div id="staleError"></div><div class="scroll"><table><thead id="staleHead"></thead><tbody id="staleRows"></tbody></table></div></details></div>
+<div id="turnTitle" hidden><h2>Оборачиваемость в штуках</h2><details class="guide" ><summary>За сколько дней продаётся обычный запас</summary><p>Если в среднем лежит 100 шин, а за день продаётся 5, на продажу такого запаса нужно 20 дней. Средний запас считаем по остаткам на начало и конец каждого месяца с учётом числа дней. Из продаж вычитаем возвраты.</p></details></div>
+<section id="cards"></section>
+<details id="trends" hidden open>
+<summary>Внешние закупки и продажи, шт.</summary>
+<label>Графики <select id="trendBy"><option value="category">По группам</option><option value="brand">По брендам</option></select></label>
+<p id="trendPeriod"></p><div id="trendGrid"></div>
+</details>
+<dialog id="pickValues"><b id="pickTitle"></b><br>
+<button id="asc">По возрастанию ↑</button><button id="desc">По убыванию ↓</button>
+<input type="search" id="pickSearch" placeholder="Поиск в столбце">
+<button id="pickAll">Выбрать найденные</button><button id="pickNone">Снять выбор</button>
+<div id="pickList"></div><button id="pickApply" class="active">Применить</button><button id="pickReset">Сбросить</button><button id="pickClose">Отмена</button></dialog>
+<details id="tableBox" class="panel" open><summary id="tableLabel">Таблица движения товаров</summary>
+<button id="clearColumns" hidden>Сбросить фильтры таблицы</button>
+<section id="turnTools"  hidden>
+<button id="full">Весь период</button>
+<label>Быстро, до дней включительно<input id="fast" type="number" min="1" value="30"></label>
+<label>Медленно, свыше дней<input id="slow" type="number" min="2" value="90"></label>
+<label>Закупки<select id="buy"><option value="">Все позиции</option><option value="after">Закупали после последней продажи</option><option value="never">Закупали, продаж не было</option><option value="both">Оба случая</option></select></label>
+<label>С последней продажи<select id="idle"><option value="">Все позиции</option><option value="0">Ранее продавались</option><option value="30">От 30 дней</option><option value="60">От 60 дней</option><option value="90">От 90 дней</option><option value="180">От 180 дней</option><option value="365">От 365 дней</option><option value="never">Ни одной продажи</option></select></label>
+<label>С первого поступления<select id="age"><option value="">Любой срок</option><option value="new">До 30 дней включительно</option><option value="31">От 31 дня</option><option value="91">От 91 дня</option><option value="180">От 180 дней</option><option value="365">От 365 дней</option><option value="initial">Начальный остаток</option></select></label>
+<label><input style="display:inline" type="checkbox" id="stockOnly"> Только с остатком</label>
+</section>
+<div id="note"></div><section style="justify-content:space-between;margin:10px 0"><div id="count"></div><button class="active" id="excel" disabled>Скачать Excel</button><button id="stockAll" disabled>Все таблицы раздела в Excel</button></section><div id="exportError" role="alert"></div><div class="scroll"><table><thead id="head"></thead><tbody id="bodyRows"></tbody></table></div>
+</details>
+<small id="stockHint">Общие склады могут включать товары других организаций. Продажи учитывают только реализации, приобретения — документы «Приобретение товаров и услуг». Остаток на конец взят из выгрузки с учётом всех движений. Перемещения показывают отдельно приход и расход по всем остальным документам, включая приходные и расходные ордера. После января начальный остаток берётся с конца предыдущего месяца. Нажмите на заголовок столбца для сортировки.</small>
+</main>
+<script>
+const paletteChoice=document.getElementById('palette')
+function applyPalette(){
+ document.documentElement.dataset.palette=paletteChoice.value
+ try{localStorage.setItem('bm-palette',paletteChoice.value)}catch{}
+}
+try{if(localStorage.getItem('bm-palette')==='google')paletteChoice.value='google'}catch{}
+applyPalette()
+paletteChoice.onchange=applyPalette
+
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let companyReceipts=[],companySales=[],companyDates=[],companyRows=[],ready=false
+const byCompany=()=>$('basis').value==='company'
+function setBasis(){
+ if(!ready)return
+ const company=byCompany()
+ const dates=company?companyDates:months
+ $('stockHint').hidden=company
+ $('wh').parentElement.hidden=company
+ $('wh').value=''
+ buttons[0].textContent=company?'По месяцам':'По подразделениям'
+ buttons[3].hidden=true;segment=0
+ $('age').parentElement.firstChild.textContent=company?'С первой закупки':'С первого поступления'
+ $('idle').parentElement.firstChild.textContent=company?'Без продаж, минимум':'С последней продажи'
+ $('buy').options[1].textContent=company?'Закупали после месяца последней продажи':'Закупали после последней продажи'
+ tab=inInventory()?3:0;sort=tab===3?2:company?0:3;dir=tab===3?-1:company?1:-1
+ $('status').selectedIndex=0
+ $('stockAll').disabled=!dates.length
+ options('from',dates,false,monthLabel);options('to',dates,false,monthLabel);$('to').value=dates.at(-1)||''
+ options('brand',[...new Set((company?companyRows.concat(data.balances.map(([b])=>[null,null,b])):data.rows).map(r=>r[2]||'Без бренда'))].sort(),true)
+ render()
+}
+$('basis').onchange=async()=>{
+ if(!byCompany()&&!data.rows){
+  loadingWheel.start()
+  try{
+   const response=await fetch('./report')
+   if(!response.ok)throw Error()
+   data.rows=(await response.json()).rows
+  }catch{
+   $('basis').value='company'
+   $('note').textContent='Не удалось открыть архив.'
+   return
+  }finally{loadingWheel.done()}
+ }
+ setBasis()
+}
+function refreshCompany(){
+ if(!data||!companySales)return
+ companyDates=[...new Set([...purchaseMonths,...loadedSales,...statementMonths,...lotMonths])].sort()
+ const categories=new Map(),productKey=(b,a,n)=>JSON.stringify([b,a,n])
+ for(const [,,,b,group,a,n] of companySales){
+  const k=productKey(b,a,n)
+  categories.set(k,categories.has(k)&&categories.get(k)!==group?null:group)
+ }
+ companyRows=companyReceipts.map(([m,t,w,b,a,n,d,q,,,category])=>[m,category||categories.get(productKey(b,a,n)),b,a,n,t==='Внешняя'?q:0,t==='Внутригрупповая'?q:0,0])
+ for(const [y,p,,b,group,a,n,q] of companySales)companyRows.push([y+'-'+String(p).padStart(2,'0'),group,b,a,n,0,0,q])
+ buildTurnover()
+ ready=true
+ setBasis()
+}
+let data,months,tab=0,sort=3,dir=-1
+function monthLabel(value){
+ const [year,month]=value.split('-')
+ const names=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+ return names[Number(month)-1]+' '+year
+}
+function options(id,list,all=false,label=x=>x||'Без бренда'){
+ $(id).replaceChildren(...(all?[new Option('Все','')]:[]),...list.map(x=>new Option(label(x),x||'Без бренда')))
+}
+function next(m){let d=new Date(m+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+1);return d.toISOString().slice(0,7)}
+async function load(){
+ data=await (await fetch('./turnover-balances')).json()
+ data.original=data.balances
+ setupLots()
+ if(!byCompany())data.rows=(await (await fetch('./report')).json()).rows
+ months=data.months.map(r=>r[0])
+ $('upload').querySelector('summary').textContent='История импорта · месяцев загружено '+months.length
+ $('month').value=months.length?next(months.at(-1)):'2025-01'
+ historyTable('log','Движение товара',['Месяц','На конец, шт.','Пропущено строк'],data.months.slice().reverse().map(([m,s,c])=>[monthLabel(m),c,s]))
+ if(ready)refreshCompany()
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ let m=$('month').value,replace=months.includes(m)
+ if(replace&&!confirm('Полностью заменить данные за '+monthLabel(m)+'?'))return
+ $('submitBtn').disabled=true;$('msg').textContent='Проверяем выгрузку…'
+ try{
+ let r=await fetch(replace?'./replace':'./import',{method:'POST',headers:{Month:m},body:$('file').files[0]})
+ let j=await r.json();if(!r.ok)throw Error(j.error)
+ $('msg').textContent='Загружено за '+monthLabel(m)
+ $('file').value='';await load();await loadPurchases();refreshCompany();$('upload').open=true
+ }catch(err){$('msg').textContent=err.message}finally{$('submitBtn').disabled=false}
+}
+const buttons=[...document.querySelectorAll('nav button')]
+buttons.forEach((b,i)=>b.onclick=()=>{tab=i;sort=i===3?2:byCompany()&&!i?0:3;dir=sort===0?1:-1;segment=0;render()})
+for(let id of ['from','to','brand','wh','status','q'])$(id).oninput=render
+let exportData
+function prepareExport(headers,rows){
+ const title=buttons[tab].textContent
+ const filters=[$('basis').selectedOptions[0].text,monthLabel($('from').value)+' — '+monthLabel($('to').value),byCompany()?'':'Склад '+($('wh').value||'Все'),'Бренд '+($('brand').value||'Все'),$('q').value?'Поиск '+$('q').value:''].filter(Boolean).join(' · ')
+ const details=tab===3?[classes[segment],$('buy').value?'Закупки — '+$('buy').selectedOptions[0].textContent:'','С поступления — '+$('age').selectedOptions[0].textContent,'С продажи — '+$('idle').selectedOptions[0].textContent,$('stockOnly').checked?'Только с остатком':'','Быстро до '+$('fast').value+' дн., медленно свыше '+$('slow').value+' дн.',rows.length+' поз.'].filter(Boolean).join(' · '):[tab===2?$('status').value:'',rows.length+' строк','Количество в штуках'].filter(Boolean).join(' · ')
+ exportData={title,filters,details,headers,rows}
+ $('excel').disabled=!rows.length
+}
+const logs={}
+let loadedSales=new Set(),purchaseMonths=new Set(),purchaseCompany=''
+function clearPurchaseChoice(){
+ $('purchaseOrg').hidden=$('purchaseOrg').disabled=true
+ $('purchaseSubmit').textContent='Проверить XLSX'
+ $('purchaseMsg').textContent=''
+}
+let lotMonths=[],lotSheet,marketSheet
+const useLots=()=>$('balanceSource').value==='lots'
+const balanceDates=()=>useLots()?lotMonths:statementMonths
+const rubles=c=>fmt(c/100)+' ₽'
+function setupLots(){
+ lotMonths=data.lotLog.map(r=>r[0])
+ if(!$('balanceSource').dataset.ready){
+  $('balanceSource').value=lotMonths.length?'lots':'statement'
+  $('balanceSource').dataset.ready='1'
+ }
+ data.balances=useLots()?data.lots:data.original
+ const headers=['Месяц','Организация','Файл','Загрузка','Строк','На начало, шт.','На начало, ₽','Приход, шт.','Приход, ₽','Расход, шт.','Расход, ₽','Конец, шт.','Конец, ₽']
+ historyTable('lotLog','Партии товаров',headers,data.lotLog.map(row=>row.map((v,i)=>!i?monthLabel(v):i>=6&&i%2===0?v/100:v)))
+ $('lotButton').disabled=false
+}
+$('balanceSource').onchange=()=>{
+ data.balances=useLots()?data.lots:data.original
+ const selected=$('brand').value
+ options('brand',[...new Set(companyRows.map(r=>r[2]||'Без бренда').concat(data.balances.map(r=>r[0]||'Без бренда')))].sort(),true)
+ $('brand').value=selected
+ buildTurnover();render()
+}
+$('lotForm').onsubmit=async e=>{
+ e.preventDefault()
+ const f=$('lotFile').files[0],btn=$('lotButton'),msg=$('lotMsg')
+ if(!f)return
+ btn.disabled=true;loadingWheel.start();msg.textContent='Проверяем суммы и количество…'
+ try{
+  const res=await fetch('./lots-import',{method:'POST',headers:{Filename:encodeURIComponent(f.name)},body:f})
+  const result=await res.json()
+  if(!res.ok)throw Error(result.error)
+  $('lotFile').value=''
+  $('balanceSource').value='lots'
+  await load()
+  msg.textContent='Загружено месяцев — '+result.months+', строк — '+fmt(result.lines)+'. Сверено переходов в базе — '+result.transitions+'.'
+ }catch(err){msg.textContent=err.message}finally{btn.disabled=false;loadingWheel.done()}
+}
+const rateKey='inventory.finance.rate.'+currentCompany.value
+const rateField=$('loanRate')
+let rateSaved=false
+try{
+ const value=localStorage.getItem(rateKey)
+ if(value!==null){rateField.value=value;rateSaved=true}
+}catch{}
+function loanRate(){
+ const s=rateField.value.trim().replace(',','.')
+ return /^\d{1,3}(?:\.\d{1,2})?$/.test(s)?Number(s):null
+}
+rateField.oninput=()=>{
+ const value=loanRate()
+ if(value!==null){
+  try{localStorage.setItem(rateKey,String(value));rateSaved=true}catch{}
+ }
+ if(ready&&useLots())drawCosts($('to').value,$('q').value.trim().toLowerCase())
+}
+function durationBand(days){return days<90?0:days<=180?1:days<=365?2:3}
+const percent=(amount,total)=>total>0?Math.round(amount*10000/total)/100:null
+function financeView(v,end,rate){
+ const money=x=>x==null?'—':rubles(x)
+ const share=v?percent(v[4],v[1]):null
+ $('rateHint').textContent=rate==null?'Введите неотрицательную ставку, до двух знаков после запятой.':rateSaved?'Ставка сохранена для этой компании в браузере.':'Пример ставки. Укажите свою.'
+ rateField.setAttribute('aria-invalid',String(rate==null))
+ $('financePeriod').textContent=monthLabel(end)
+ const fields=[
+ ['Неликвиды от 90 дней',money(v?.[4]),share===null?'Доля не определена':fmt(share)+'% стоимости запасов'],
+ ['Более 365 дней',money(v?.[7]),'В составе неликвидов'],
+ ['Финансирование за месяц',money(v?.[8]),'Годовая оценка ÷ 12'],
+ ['Финансирование за год',money(v?.[9]),rate==null?'Укажите ставку':'При ставке '+fmt(rate)+'%']]
+ $('financeCards').innerHTML=fields.map(([label,value,note])=>'<article>'+label+'<b>'+value+'</b><small>'+note+'</small></article>').join('')
+}
+function stockGraphs(sums,from,end){
+ const dates=[]
+ for(let m=from;m&&m<=end;m=next(m))dates.push(m)
+ const years=[...new Set(dates.map(m=>m.slice(0,4)))]
+ const months=[...new Set(dates.map(m=>m.slice(5)))].sort()
+ const colors=['#4388c8','#4548ac','#128977','#b45519']
+ const ages=['90–180 дней','181–365 дней','Более 365 дней']
+ function draw(id,stack){
+  const box=$(id),labels=stack?ages:years,palette=stack?['#3a98ab','#d88b22','#aa394d']:colors
+  const ticks=stack?dates:months
+  const width=Math.max(620,65+ticks.length*(stack?24:Math.max(32,years.length*18)))
+  const step=(width-69)/Math.max(1,ticks.length)
+  const max=Math.max(0,...dates.map(m=>sums.get(m)?.[stack?4:1]||0))
+  const scale=max>=1e8?1e8:max>=1e5?1e5:100
+  const unit=scale===1e8?'млн ₽':scale===1e5?'тыс. ₽':'₽'
+  const raw=Math.max(1,max)/4,pow=10**Math.floor(Math.log10(raw))
+  const top=4*Math.ceil(raw/pow)*pow
+  const y=v=>177-155*v/top
+  let svg='<svg viewBox="0 0 '+width+' 233" style="min-width:'+Math.round(width*.84)+'px" aria-label="'+(stack?'Неликвиды по срокам':'Стоимость запасов по годам')+'">'
+  for(let i=0;i<=4;i++){
+   const value=i*top/4
+   svg+='<path d="M60 '+y(value)+' H'+(width-9)+'" stroke="var(--line)"/><text x="54" y="'+(y(value)+4)+'" text-anchor="end">'+fmt(value/scale)+'</text>'
+  }
+  ticks.forEach((tick,j)=>{
+   const center=60+(j+.5)*step
+   const bar=Math.min(32,step*.8/(stack?1:years.length))
+   const caption=monthLabel(stack?tick:'2025-'+tick).slice(0,3)
+   const yearStart=stack&&(!j||tick.endsWith('-01'))
+   if(yearStart&&j)svg+='<path d="M'+(center-step/2)+' 12v169" stroke="#73859c" stroke-dasharray="4 4"/>'
+   svg+='<text x="'+center+'" y="195" text-anchor="middle">'+(stack&&step<32&&j%2&&!yearStart?'':caption)+'</text>'
+   if(yearStart)svg+='<text x="'+Math.min(center,width-44)+'" y="217" font-weight="bold">'+tick.slice(0,4)+'</text>'
+   for(const [k,m] of (stack?[tick]:years.map(year=>year+'-'+tick)).entries()){
+    if(m<from||m>end)continue
+    const v=sums.get(m),x=center+(stack?-.5:k-years.length/2)*bar
+    const hint=monthLabel(m)+' · '+(!v?'Нет ведомости':stack?'Неликвиды '+rubles(v[4])+' · '+ages.map((l,i)=>l+'  '+rubles(v[5+i])).join(' · '):'Запасы '+rubles(v[1]))
+    const values=stack?v?.slice(5,8):[v?.[1]]
+    let base=0
+    svg+='<g data-month="'+m+'" aria-label="'+hint+'"><rect x="'+x+'" width="'+bar+'" height="180" fill="transparent"/>'
+    if(v)values.forEach((amount,i)=>{
+     const key=stack?i:k
+     svg+='<rect data-series="'+key+'" x="'+(x+1)+'" width="'+(bar-2)+'" y="'+y(base+amount)+'" height="'+Math.max(0,y(base)-y(base+amount))+'" fill="'+palette[key%palette.length]+'"/>'
+     base+=amount
+    })
+    if(!v||!base)svg+='<text x="'+(x+bar/2)+'" y="171" text-anchor="middle">'+(!v?'—':'0')+'</text>'
+    svg+='</g>'
+   }
+  })
+  box.innerHTML='<div class="finLegend"><small>'+unit+'</small>'+labels.map((l,i)=>'<span data-key="'+i+'"><i style="background:'+palette[i%palette.length]+'"></i>'+l+'</span>').join('')+'</div><div class="finPlot">'+svg+'</svg></div>'
+ }
+ draw('stockYears',false);draw('idleYears',true)
+}
+function drawCosts(end,term){
+ const brand=$('brand').value
+ const match=(b,a,n)=>(!brand||(b||'Без бренда')===brand)&&(n+' '+a).toLowerCase().includes(term)
+ const rate=loanRate(),from=$('from').value
+ const sums=new Map(),calendar=new Map()
+ let previous='',start
+ for(const m of [...lotMonths].sort()){
+  if(previous===''||next(previous)!==m)start=Date.parse(m+'-01')
+  calendar.set(m,{start,end:Date.parse(next(m)+'-01')-86400000})
+  sums.set(m,[0,0,0,0,0,0,0,0,null,null])
+  previous=m
+ }
+ for(const [b,a,n,entries] of data.lots)if(match(b,a,n)){
+  let last=0
+  for(const [m,,q,moved,v,mq,mv] of entries){
+   const s=sums.get(m),dates=calendar.get(m)
+   s[0]+=q;s[1]+=v;s[2]+=mq;s[3]+=mv
+   if(moved)last=dates.end
+   const band=durationBand((dates.end-Math.max(last,dates.start))/86400000)
+   if(q>0&&band){s[4]+=v;s[4+band]+=v}
+  }
+ }
+ if(rate!==null)for(const s of sums.values()){
+  const points=Math.round(rate*100)
+  s[9]=Math.round(s[4]*points/10000)
+  s[8]=Math.round(s[4]*points/120000)
+ }
+ financeView(sums.get(end),end,rate)
+ stockGraphs(sums,from,end)
+ const v=sums.get(end)
+ $('lotCards').innerHTML=v?[['Всего в собственности',v[0],v[1]],['Прочие склады',v[0]-v[2],v[1]-v[3]],['Маркетплейсы с отгрузкой',v[2],v[3]]].map(([label,q,c])=>'<article>'+label+'<b>'+rubles(c)+'</b>'+fmt(q)+' шт.</article>').join(''):'Нет ведомости по партиям за выбранный месяц.'
+ const filters=[brand,term].filter(Boolean).join(' · ')
+ const details='Себестоимость с НДС. Маркетплейсы и виртуальный склад отгрузки входят в общий остаток.'
+ const warehouses=new Map()
+ for(const [m,channel,w,b,a,n,q,c] of data.markets){
+  if(m!==end||!match(b,a,n))continue
+  if(!warehouses.has(w))warehouses.set(w,[channel,w,0,0])
+  const t=warehouses.get(w);t[2]+=q;t[3]+=c
+ }
+ function table(id,title,headers,source){
+  const panel=$(id)
+  const grid=gridFilters.table(id,source,(r,i)=>typeof r[i]==='number'?fmt(r[i]):r[i],()=>drawCosts(end,term))
+  panel.innerHTML='<button>Скачать Excel</button><div class="scroll"><table><thead><tr>'+headers.map(()=>'<th></th>').join('')+'</tr></thead><tbody></tbody></table></div>'
+  grid.plain(panel.querySelector('thead'),headers)
+  panel.querySelector('tbody').innerHTML=grid.rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(typeof x==='number'?fmt(x):x??'—')+'</td>').join('')+'</tr>').join('')
+  const sheet={headers,rows:grid.rows,title,sheet:title,filters:filters+' · '+monthLabel(end),details}
+  const btn=panel.querySelector('button')
+  btn.disabled=!grid.rows.length
+  btn.onclick=()=>download(btn,sheet,title+' '+end,'exportError')
+  return sheet
+ }
+ marketSheet=table('marketRows','Маркетплейсы',['Канал','Склад','Остаток, шт.','Себестоимость, ₽'],[...warehouses.values()].map(([c,w,q,v])=>[c,w,q,v/100]))
+ const cash=c=>c==null?null:c/100
+ lotSheet=table('lotRows','Запасы по месяцам',['Месяц','Всего, шт.','Всего, ₽','Неликвиды от 90 дней, ₽','Доля неликвидов, %','90–180 дней, ₽','181–365 дней, ₽','Более 365 дней, ₽','Ставка годовых, %','Финансирование за месяц, ₽','Финансирование за год, ₽','Маркетплейсы, шт.','Маркетплейсы, ₽','Доля маркетплейсов, %'],
+ [...sums].reverse().filter(([m])=>m>=from&&m<=end).map(([m,[q,c,mq,mv,idle,a,b,d,monthly,annual]])=>[monthLabel(m),q,c/100,idle/100,percent(idle,c),a/100,b/100,d/100,rate,cash(monthly),cash(annual),mq,mv/100,percent(mv,c)]))
+ lotSheet.details='С НДС. Неликвиды — запас без движения от 90 дней. Финансирование за год = остаток неликвидов на конец месяца × ставка / 100. За месяц — 1/12 годовой оценки.'
+ lotSheet.filters=[monthLabel(from)+' — '+monthLabel(end),filters].filter(Boolean).join(' · ')
+
+}
+
+let statementMonths=[]
+$('statementForm').onsubmit=async e=>{
+ e.preventDefault()
+ const button=$('statementButton'),file=$('statementFile').files[0],m=$('statementMonth').value,msg=$('statementMsg')
+ if(statementMonths.includes(m)){msg.textContent='Этот месяц уже загружен.';return}
+ button.disabled=true
+ msg.textContent='Сверяем остатки…'
+ try{
+  const res=await fetch('./statement-import',{method:'POST',headers:{Month:m,Filename:encodeURIComponent(file.name)},body:file})
+  const result=await res.json()
+  if(!res.ok)throw Error(result.error)
+  $('statementFile').value=''
+  msg.textContent=monthLabel(m)+' · Загружено строк '+fmt(result.lines)+' · Проверено переходов в базе '+result.transitions
+  await loadPurchases();await load()
+ }catch(err){msg.textContent=err.message}finally{button.disabled=false}
+}
+async function loadPurchases(){
+ const response=await fetch('./purchase-history')
+ if(!response.ok)throw Error('Не удалось загрузить историю закупок.')
+ const {rows,log,detail,receipts,statements}=await response.json()
+ if(statements){
+  statementMonths=statements.map(r=>r[0])
+  $('statementMonth').value=statementMonths.length?next(statementMonths[0]):'2025-01'
+  $('statementButton').disabled=false
+  historyTable('statementLog','Ведомости товаров',['Месяц','Организация','Файл','Загружено','Строк','На начало','Приход','Расход','На конец'],statements.map(([m,...r])=>[monthLabel(m),...r]))
+ }
+ if(!receipts)throw Error('Обновите страницу')
+ companyReceipts=receipts
+ purchaseMonths=new Set(rows.map(r=>r[0]))
+ purchaseCompany=rows[0]?.[3]||''
+ if($('purchaseOrg').disabled&&!$('purchaseFile').files.length)$('purchaseMonth').value=rows.length?next(rows[0][0]):'2025-01'
+ const heads=['Месяц','Дата загрузки','Файл','Организация','Действие','Движение, шт.','Внешние, шт.','Внешние, ₽','Внутри группы, шт.','Внутри группы, ₽','Итого, ₽','Статус']
+ const label=([m,...rest])=>[monthLabel(m),...rest]
+ historyTable('purchaseLog','Загрузки закупок',heads,log.map(label))
+ const totals=new Map(rows.map(([m])=>[m,[0,0,0,0]]))
+ for(const [m,t,,,,,,q,v] of receipts){
+  const r=totals.get(m),i=t==='Внешняя'?0:2
+  r[i]+=q;r[i+1]+=Math.round(v*100)
+ }
+ historyTable('orgTotals','Поступления по организации',['Месяц',...heads.slice(6,10),'Итого, шт.','Итого, ₽'],[...totals].map(([m,[e,v,g,c]])=>[monthLabel(m),e,v/100,g,c/100,e+g,(v+c)/100]))
+ historyTable('purchaseTotals','Складская сверка по месяцам',[heads[0],...heads.slice(5,10),'Итого, шт.',...heads.slice(10)],rows.map(r=>[monthLabel(r[0]),...r.slice(5,10),r[6]==null?null:r[6]+r[8],...r.slice(10)]))
+ const period=$('purchasePeriod'),kind=$('purchaseKind')
+ period.replaceChildren(new Option('Все месяцы',''),...rows.map(([m])=>new Option(monthLabel(m),m)))
+ kind.replaceChildren(new Option('Все строки',''),...[...new Set(detail.map(r=>r[1]))].sort().map(v=>new Option(v,v)))
+ function showLines(){
+ const visible=detail.filter(r=>(!period.value||r[0]===period.value)&&(!kind.value||r[1]===kind.value))
+ historyTable('purchaseLines','Сверка закупок',['Месяц','Результат','Склад','Бренд','Артикул','Товар','Движение, шт.','Закупки, шт.','Сумма, ₽','Отправитель','Документ','Передача','Перемещение','Строки движения','Строки закупок'],visible.map(label))
+ logs.purchaseLines.filters=[period.selectedOptions[0].text,kind.selectedOptions[0].text].join(' · ')
+ logs.purchaseLines.details='Подтверждены только внешние и внутригрупповые закупки. Остальные строки для проверки.'
+ }
+ period.onchange=kind.onchange=showLines
+ showLines()
+ if(!$('purchaseFile').disabled)$('purchaseSubmit').disabled=false
+}
+$('purchaseFile').onchange=$('purchaseMonth').onchange=clearPurchaseChoice
+$('purchaseForm').onsubmit=async e=>{
+ e.preventDefault()
+ const button=$('purchaseSubmit'),select=$('purchaseOrg'),message=$('purchaseMsg')
+ const file=$('purchaseFile').files[0],month=$('purchaseMonth').value,preview=select.disabled,replace=purchaseMonths.has(month)
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx'))return message.textContent='Выберите файл XLSX'
+ if(!preview&&replace&&!confirm('Заменить закупки «'+select.value+'» за '+monthLabel(month)+'?'))return
+ const headers={Month:month,Filename:encodeURIComponent(file.name),Organization:encodeURIComponent(select.value)}
+ select.disabled=true
+ button.disabled=$('purchaseFile').disabled=$('purchaseMonth').disabled=true
+ message.textContent=preview?'Проверяем файл и итоги…':'Сверяем поступления с движением товара…'
+ try{
+  const res=await fetch('./purchase-'+(preview?'preview':replace?'replace':'import'),{method:'POST',headers,body:file})
+  const result=await res.json()
+  if(!res.ok)throw Error(result.error)
+  if(preview){
+   if(purchaseCompany&&!result.organizations.includes(purchaseCompany))throw Error('В файле нет организации '+purchaseCompany)
+   select.replaceChildren(new Option('Выберите организацию 1С',''),...result.organizations.filter(o=>!purchaseCompany||o===purchaseCompany).map(o=>new Option(o,o)))
+   select.hidden=select.disabled=false
+   select.value=purchaseCompany
+   button.textContent=replace?'Заменить закупки':'Загрузить закупки'
+   message.textContent=monthLabel(month)+' · с '+result.start+' по '+result.end+' число. Проверьте организацию для компании «'+currentCompany.textContent+'».'
+  }else{
+   clearPurchaseChoice()
+   $('purchaseFile').value=''
+   message.textContent=monthLabel(month)+' · загружено. '+result.summary.at(-1)+(result.warning?' '+result.warning:'')
+   await loadPurchases();refreshCompany()
+  }
+ }catch(err){message.textContent=err.message}
+ finally{select.disabled=select.hidden;button.disabled=$('purchaseFile').disabled=$('purchaseMonth').disabled=false}
+}
+
+async function download(button,payload,name,errorId){
+ const text=button.textContent
+ button.disabled=true;button.textContent='Подготовка…';$(errorId).textContent=''
+ try{
+  const res=await fetch('./excel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  if(!res.ok)throw Error('Не удалось выгрузить Excel. Проверьте подключение к сервису.')
+  const url=URL.createObjectURL(await res.blob()),link=document.createElement('a')
+  link.href=url;link.download=companyFile(name+'.xlsx');document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch(e){$(errorId).textContent=e.message}
+ finally{button.disabled=false;button.textContent=text}
+}
+$('activeName').textContent=currentCompany.textContent
+$('companyForm').onsubmit=async e=>{
+ e.preventDefault()
+ const action=e.submitter?.value||'add',name=$('companyName').value.trim()
+ if(action==='rename'&&!confirm('Переименовать «'+currentCompany.textContent+'» в «'+name+'»?'))return
+ const buttons=e.target.querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true)
+ try{
+  const res=await fetch('./company',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,name})})
+  const result=await res.json()
+  if(!res.ok)throw Error(result.error)
+  if(action==='rename')location.reload()
+  else location.assign(companyBase(result.id)+'#admin')
+ }catch(err){$('companyStatus').textContent=err.message;buttons.forEach(b=>b.disabled=false)}
+}
+function updateCleanup(){
+ const mode=$('scope').value, field=$('removeMonth')
+ const list=mode==='lots'?lotMonths:mode==='statement'?statementMonths:mode==='stock'?months:mode==='sales'?[...loadedSales]:mode==='purchase'?[...purchaseMonths]:[]
+ field.hidden=field.disabled=!mode||mode==='all'
+ field.replaceChildren(new Option(list.length?'Выберите месяц':'Нет загрузок',''),...[...list].sort().reverse().map(m=>new Option(monthLabel(m),m)))
+ $('deleteBtn').disabled=mode!=='all'
+}
+$('scope').onchange=updateCleanup
+$('removeMonth').onchange=()=>{$('deleteBtn').disabled=!$('removeMonth').value}
+$('cleanup').onsubmit=async e=>{
+ e.preventDefault()
+ const scope=$('scope').value,month=$('removeMonth').value
+ const target=scope==='all'?'Все данные компании, включая историю и журнал проверок':$('scope').selectedOptions[0].text+' · '+monthLabel(month)
+ const confirmation=prompt('Компания «'+currentCompany.textContent+'». '+target+'\n\nДля подтверждения введите УДАЛИТЬ')
+ if(confirmation===null)return
+ const status=$('deleteStatus')
+ if(confirmation!=='УДАЛИТЬ'){status.textContent='Слово не совпало. Удаление отменено.';return}
+ $('deleteBtn').disabled=true
+ status.textContent='Создаём и проверяем резервную копию…'
+ try{
+  const res=await fetch('./delete-data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope,month,confirmation})})
+  const result=await res.json()
+  if(!res.ok)throw Error(result.error)
+  alert('Данные удалены. Резервная копия сохранена в папке\n'+result.backup+'\nОбновите отчёты в других открытых вкладках.')
+  location.reload()
+ }catch(err){status.textContent=err.message;updateCleanup()}
+}
+function historyTable(id,title,headers,source){
+ const grid=gridFilters.table('admin:'+id,source,(r,i)=>typeof r[i]==='number'?fmt(r[i]):r[i],()=>{
+  if(id==='purchaseLines')return $('purchasePeriod').onchange()
+  historyTable(id,title,headers,source)
+ })
+ const rows=grid.rows
+ logs[id]={title:'История · '+title,sheet:title,headers,rows,filters:'Все загруженные месяцы',details:'Строк в истории — '+rows.length}
+ const cell=v=>typeof v==='number'?fmt(v):esc(v??'—')
+ $(id).innerHTML='<button type="button">Скачать Excel</button><div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody></tbody></table></div>'
+ grid.plain($(id).querySelector('thead'),headers,(r,i)=>r[i])
+ const body=$(id).querySelector('tbody')
+ body.innerHTML=rows.map(row=>'<tr>'+row.map(v=>'<td>'+cell(v)+'</td>').join('')+'</tr>').join('')
+ const button=$(id).querySelector('button')
+ button.onclick=()=>download(button,logs[id],logs[id].title,'logError')
+ if(id==='purchaseLines')return
+ $('bothLogs').disabled=!(logs.log&&logs.salesLog&&logs.purchaseLog)
+ $('scope').disabled=$('bothLogs').disabled
+ if(!$('scope').value)updateCleanup()
+}
+$('bothLogs').onclick=()=>download($('bothLogs'),{sheets:[logs.log,logs.salesLog,logs.purchaseLog,logs.orgTotals,logs.statementLog,logs.lotLog]},'История загрузок','logError')
+async function loadSales(){
+ const res=await fetch('./sales-history')
+ if(!res.ok)throw Error('Не удалось получить историю продаж.')
+ const rows=await res.json()
+ loadedSales=new Set(rows.map(r=>r[0]))
+ const latest=[...loadedSales].sort().at(-1)
+ $('salesMonth').value=latest&&latest<'2026-12'?next(latest):latest||'2025-01'
+ $('salesHistory').querySelector('summary').textContent='История загрузок · месяцев '+loadedSales.size+' · загрузок '+rows.length
+ historyTable('salesLog','Анализ продаж',['Месяц','Дата загрузки','Файл','Действие','Строк','Продано, шт.','Выручка, ₽','Себестоимость, ₽'],rows.map(([m,...v])=>[monthLabel(m),...v]))
+ $('salesSubmit').disabled=false
+}
+$('salesForm').onsubmit=async e=>{
+ e.preventDefault()
+ const month=$('salesMonth').value,file=$('salesFile').files[0],replace=loadedSales.has(month)
+ if(!file||!file.name.toLowerCase().endsWith('.xlsx'))return $('salesMsg').textContent='Выберите файл XLSX'
+ if(replace&&!confirm('Заменить продажи за '+monthLabel(month)+'? В отчёте останется только новая версия месяца.'))return
+ $('salesSubmit').disabled=true;$('salesMsg').textContent='Проверяем период и итоги…'
+ try{
+  const response=await fetch(replace?'./sales-replace':'./sales-import',{method:'POST',headers:{Month:month,Filename:encodeURIComponent(file.name)},body:file})
+  const result=await response.json()
+  if(!response.ok)throw Error(result.error)
+  $('salesFile').value=''
+  $('salesMsg').textContent=monthLabel(month)+' · загружено строк '+fmt(result.lines)+' · продано '+fmt(result.qty)+' шт. · выручка '+fmt(result.revenue)+' ₽'+(result.managers?' · менеджеров '+fmt(result.managers):' · без указанных менеджеров')
+  $('salesHistory').open=true
+  await loadSales();companySales=await (await fetch('./sales-data')).json();refreshCompany()
+ }catch(err){$('salesMsg').textContent=err.message}
+ finally{$('salesSubmit').disabled=false}
+}
+
+$('excel').onclick=()=>download($('excel'),exportData,exportData.title+' '+$('from').value+' — '+$('to').value,'exportError')
+$('stockAll').onclick=()=>{
+ if(inInventory()){
+  if(!exportData||!staleExport)return $('exportError').textContent='Проверьте выбранный период.'
+  return download($('stockAll'),{sheets:[{...exportData,sheet:'Оборачиваемость'},staleExport,...(useLots()?[marketSheet,lotSheet]:[])]},'Анализ запасов '+$('to').value,'exportError')
+ }
+ const current=[tab,sort,dir],sheets=[]
+ try{
+  for(let i=0;i<3;i++){
+   tab=i
+   if(i!==current[0]){sort=i===3?2:3;dir=-1}
+   render()
+   if(!exportData)break
+   sheets.push({...exportData,sheet:buttons[i].textContent})
+  }
+ }finally{[tab,sort,dir]=current;render()}
+ if(sheets.length!==3)return $('exportError').textContent='Проверьте период и пороги оборачиваемости.'
+ download($('stockAll'),{sheets},'Закуп и продажи '+$('from').value+' — '+$('to').value,'exportError')
+}
+const inInventory=()=>location.hash.split('/')[0]==='#inventory'
+let staleBand=0,staleSort=5,staleDir=-1,staleExport
+const staleLabels=['Все от 90 дней','90–180 дней','181–365 дней','Более 365 дней']
+function drawStale(end,term){
+ const months=balanceDates().filter(m=>m<=end)
+ const all=[],cutoff=Date.parse(next(end)+'-01')-86400000
+ let first=months[0]
+ for(const m of months.slice(1)){
+  if(next(m)!==first)break
+  first=m
+ }
+ const since=!useLots()&&first==='2025-01'?'2025-01-02':first+'-01'
+ if(end===months[0])for(const [b,a,n,values] of data.balances){
+  if(($('brand').value&&$('brand').value!==(b||'Без бренда'))||!(n+' '+a).toLowerCase().includes(term))continue
+  let qty=0,last='',amount=0,marketQty=0,marketCost=0
+  for(const [m,o,z,moved,v,mq,mv] of values){
+   if(m<first||m>end)continue
+   if(m===end){qty=z;amount=v;marketQty=mq;marketCost=mv}
+   if(moved)last=m
+  }
+  if(qty<=0)continue
+  const days=(cutoff-(last?Date.parse(next(last)+'-01')-86400000:Date.parse(since)))/86400000
+  if(days>=90)all.push([n,b,a,qty,last,days,staleLabels[durationBand(days)],...(useLots()?[amount/100,marketQty,marketCost/100]:[])])
+ }
+ const info=months[0]===end?monthLabel(end)+' · Считаем дни с конца месяца последнего прихода или расхода, включая перемещения. Если движений не было — с '+since.split('-').reverse().join('.')+'. Используется вся непрерывная история до конца выбранного месяца.':'Нет ведомости на конец выбранного периода.'
+ if(months[0]!==end)$('idleHelp').open=true; $('staleInfo').textContent=info+(useLots()?' Суммы по партиям с НДС.':'')
+ const subset=i=>i?all.filter(r=>r[6]===staleLabels[i]):all
+ const sum=rows=>rows.reduce((v,r)=>v+r[3],0)
+ $('staleCards').innerHTML=staleLabels.map((label,i)=>{
+  const part=subset(i)
+  return '<button class="'+(i===staleBand?'active':'')+'">'+label+'<b>'+fmt(sum(part))+' шт.</b>'+(useLots()?'<b>'+rubles(part.reduce((v,r)=>v+Math.round(r[7]*100),0))+'</b>':'')+fmt(part.length)+' поз.</button>'
+ }).join('')
+ $('staleCards').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{staleBand=i;$('staleDetail').open=true;render()})
+ const staleGrid=gridFilters.table('stale'+useLots(),subset(staleBand),(r,i)=>i===4?(r[i]?monthLabel(r[i]):'Не было за время наблюдения'):typeof r[i]==='number'?fmt(r[i]):r[i],()=>drawStale(end,term))
+ const rows=staleGrid.rows.map(r=>r.slice())
+ const headers=['Товар','Бренд','Артикул','Остаток, шт.','Последнее движение','Дней без движения, минимум','Срок']
+ if(useLots())headers.push('Остаток, ₽','Маркетплейсы, шт.','Маркетплейсы, ₽')
+ if(staleSort>=headers.length)staleSort=5
+ $('staleHead').innerHTML='<tr>'+headers.map((v,i)=>'<th>'+v+(staleSort===i?staleDir>0?' ↑':' ↓':' ↕')+'</th>').join('')+'</tr>'
+ $('staleHead').querySelectorAll('th').forEach((h,i)=>h.onclick=()=>{staleDir=staleSort===i?-staleDir:i<3?1:-1;staleSort=i;drawStale(end,term)})
+ staleGrid.mount($('staleHead'),headers,(i,d)=>{staleSort=i;staleDir=d;drawStale(end,term)})
+ rows.sort((a,b)=>staleDir*(typeof a[staleSort]==='number'?a[staleSort]-b[staleSort]:a[staleSort].localeCompare(b[staleSort],'ru',{numeric:true})))
+ for(const r of rows)r[4]=r[4]?monthLabel(r[4]):'Не было за время наблюдения'
+ $('staleRows').innerHTML=rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(typeof v==='number'?fmt(v):v)+'</td>').join('')+'</tr>').join('')
+ $('staleCount').textContent=staleLabels[staleBand]+' · '+rows.length+' поз. · '+fmt(sum(rows))+' шт.'
+ staleExport={title:'Неликвиды',sheet:'Неликвиды',headers,rows,filters:[staleLabels[staleBand],$('brand').value,term].filter(Boolean).join(' · '),details:info}
+ $('staleExcel').disabled=!rows.length
+}
+$('staleExcel').onclick=()=>download($('staleExcel'),staleExport,'Неликвиды '+$('to').value,'staleError')
+$('trendBy').onchange=render
+const columnSelections=new Map()
+const getKey=(r,i)=>i===0&&tab===2?JSON.stringify([r[0],r[11],r[12]]):r[i]
+const filterId=i=>$('basis').value+'-'+tab+'-'+i
+function openColumn(i,title,rows){
+ const dlg=$('pickValues'),search=$('pickSearch'),list=$('pickList')
+ const choices=new Map(rows.map(r=>[getKey(r,i),i===0&&tab===2?r[0]+' · '+r[8]:i===0&&!tab&&byCompany()?monthLabel(r[0]):typeof r[i]==='number'?fmt(r[i]):r[i]||'—']))
+ const keys=[...choices.keys()].sort((a,b)=>typeof a==='number'?a-b:String(a).localeCompare(String(b),'ru',{numeric:true}))
+ const id=filterId(i),picked=new Set(columnSelections.get(id)||[])
+ let visible=keys
+ function show(){
+  const term=search.value.trim().toLowerCase()
+  visible=keys.filter(k=>choices.get(k).toLowerCase().includes(term))
+  list.innerHTML=visible.map((k,j)=>'<label><input type="checkbox" data-j="'+j+'" '+(picked.has(k)?'checked':'')+'>'+esc(choices.get(k))+'</label>').join('')
+  $('pickApply').textContent='Применить ('+picked.size+')'
+ }
+ list.onchange=e=>{
+  const k=visible[Number(e.target.dataset.j)]
+  if(e.target.checked)picked.add(k);else picked.delete(k)
+  $('pickApply').textContent='Применить ('+picked.size+')'
+ }
+ $('pickTitle').textContent=title
+ search.value='';search.oninput=show
+ $('pickAll').onclick=()=>{visible.forEach(k=>picked.add(k));show()}
+ $('pickNone').onclick=()=>{picked.clear();show()}
+ $('pickClose').onclick=()=>dlg.close()
+ $('pickReset').onclick=()=>{columnSelections.delete(id);dlg.close();render()}
+ $('pickApply').onclick=()=>{if(picked.size)columnSelections.set(id,picked);else columnSelections.delete(id);dlg.close();render()}
+ for(const [name,d] of [['asc',1],['desc',-1]])$(name).onclick=()=>{sort=i;dir=d;dlg.close();render()}
+ show();dlg.showModal();search.focus()
+}
+$('clearColumns').onclick=()=>{columnSelections.clear();render()}
+
+function drawTrends(series,dates){
+ const grid=$('trendGrid')
+ grid.replaceChildren()
+ const common=dates.filter(m=>m.startsWith('2026-')&&[m,'2025'+m.slice(4)].every(d=>dates.includes(d)&&loadedSales.has(d)&&purchaseMonths.has(d)))
+ const compare=common.length>0
+ const caption=compare?'Изменение за 2026 год к 2025 году · '+common.map(m=>monthLabel(m).slice(0,3).toLowerCase()).join(', '):'Итоги за выбранный период'
+ $('trendPeriod').textContent=!series.size?'Нет данных за выбранный период.':caption+'. Масштаб по вертикали свой у каждой группы. Разрыв линии означает отсутствие выгрузки.'
+ const metrics=[]
+ for(const [name,values] of series){
+  const get=m=>values.get(m)||[0,0]
+  const sums=[0,1].map(i=>compare?common.reduce((v,m)=>v+get(m)[i]-get('2025'+m.slice(4))[i],0):dates.reduce((v,m)=>v+get(m)[i],0))
+  const points=dates.map(m=>[purchaseMonths.has(m)?get(m)[0]:null,loadedSales.has(m)?get(m)[1]:null])
+  metrics.push({name,sums,points})
+ }
+ metrics.sort((a,b)=>Math.abs(b.sums[1])-Math.abs(a.sums[1])||Math.abs(b.sums[0])-Math.abs(a.sums[0]))
+ for(const {name,sums,points} of metrics){
+  const nums=points.flat().filter(v=>v!==null)
+  const min=Math.min(0,...nums),max=Math.max(1,...nums)
+  const raw=(max-min)/4,power=10**Math.floor(Math.log10(raw))
+  const step=Math.max(1,power*[1,2,2.5,5,10].find(v=>v*power>=raw))
+  const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step
+  const dx=540/dates.length,x=i=>54+(i+.5)*dx,y=v=>12+146*(hi-v)/(hi-lo)
+  const signed=v=>(compare&&v>0?'+':'')+fmt(v)
+  let svg=''
+  for(let v=lo;v<=hi;v+=step)svg+='<path stroke="'+(v===0?'#94a3b8':'#e2e8f0')+'" d="M54 '+y(v)+'h540"/><text x="48" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+  const label=i=>monthLabel(dates[i])+' · Внешние закупки, шт. '+(points[i][0]===null?'—':fmt(points[i][0]))+' · Продажи, шт. '+(points[i][1]===null?'—':fmt(points[i][1]))
+  dates.forEach((m,i)=>{
+   if(!i||m.endsWith('-01')){
+    if(i)svg+='<path stroke="#8797b1" stroke-dasharray="4 4" d="M'+(x(i)-dx/2)+' 8v156"/>'
+    svg+='<text font-weight="bold" x="'+Math.min(557,x(i)-dx/2+2)+'" y="215">'+m.slice(0,4)+'</text>'
+   }
+   svg+='<text transform="translate('+x(i)+' 171) rotate(-55)" text-anchor="end">'+monthLabel(m).slice(0,3)+'</text>'
+  })
+  ;['#155ac4','#b54708'].forEach((color,j)=>{
+   let path='',dots=''
+   points.forEach((p,i)=>{
+    if(p[j]===null)return
+    path+=(i&&points[i-1][j]!==null?'L':'M')+x(i)+' '+y(p[j])
+    dots+='<circle '+(i&&points[i-1][j]===null?'data-break="" ':'')+'cx="'+x(i)+'" cy="'+y(p[j])+'" r="3" fill="white" stroke="'+color+'" stroke-width="2"/>'
+   })
+   svg+='<g data-series="'+j+'"><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.7" stroke-linejoin="round"/>'+dots+'</g>'
+  })
+  dates.forEach((m,i)=>svg+='<rect class="hit" tabindex="0" aria-label="'+label(i)+'" x="'+(54+i*dx)+'" width="'+dx+'" height="196"/>')
+  const card=document.createElement('div')
+  card.className='panel'
+  card.innerHTML='<h3>'+esc(name)+'</h3><div class="trendKey"><span data-key="0">Внешние закупки '+signed(sums[0])+'</span><span data-key="1">Продажи '+signed(sums[1])+'</span></div><div class="trendScroll"><svg viewBox="0 0 600 222">'+svg+'</svg></div><output></output>'
+  const out=card.querySelector('output')
+  out.textContent=label(dates.length-1)
+  card.querySelectorAll('.hit').forEach((el,i)=>el.onpointerenter=el.onfocus=el.onclick=()=>{out.textContent=label(i)})
+  grid.append(card)
+ }
+}
+function render(){
+ if(!ready)return
+ exportData=null;$('excel').disabled=true;$('exportError').textContent=''
+ const a=$('from').value,z=$('to').value,term=$('q').value.trim().toLowerCase()
+ const period=(byCompany()?companyDates:months).filter(m=>m>=a&&m<=z),n=period.length,sku=tab===2
+ buttons.forEach((b,i)=>b.classList.toggle('active',i===tab))
+ $('status').hidden=!sku||byCompany()
+ $('turnTools').hidden=tab!==3
+ $('clearColumns').hidden=true
+ $('lotBox').hidden=!useLots()||!n
+ if(tab===3&&n){
+  if(useLots())drawCosts(z,term)
+  drawStale(z,term)
+ }
+ if(tab===3&&!n){$('staleCards').replaceChildren();$('staleDetail').hidden=true;$('idleHelp').open=true;$('staleInfo').textContent='Выберите корректный период.';staleExport=null}
+ else $('staleDetail').hidden=false
+ if(tab!==3)$('tableBox').querySelector('.gridClear')?.remove()
+ const guideText=$('moveGuide').querySelector('p')
+ if(!guideText.dataset.original)guideText.dataset.original=guideText.textContent
+ guideText.textContent=byCompany()?guideText.dataset.original:'В архиве к начальному остатку прибавляем покупки и прочие поступления. Вычитаем продажи и прочий расход. Получаем остаток на конец периода.'
+ $('stockGuide').querySelector('p').textContent=useLots()?'Берём стоимость оставшихся товаров с НДС. В неё уже входят товары на маркетплейсах. Отдельно показываем стоимость товаров без движения 90 дней и дольше. У сезонных шин такой перерыв может быть обычным.':'В ведомости остатки указаны в штуках. Чтобы увидеть стоимость запасов и расходы по кредиту, выберите «Партии товаров» в поле «Источник остатков».'
+ $('trends').hidden=!byCompany()||tab===3
+ if(tab===3)return turnover(period,term)
+ const groups=new Map()
+ if(byCompany()){
+  const missing=[],series=new Map(),dates=[]
+  for(let m=a;m&&m<=z;m=next(m)){
+   dates.push(m)
+   if(!purchaseMonths.has(m)||!loadedSales.has(m))missing.push(monthLabel(m)+' — нет '+[!purchaseMonths.has(m)&&'закупок',!loadedSales.has(m)&&'продаж'].filter(Boolean).join(' и '))
+  }
+  $('note').textContent=(purchaseCompany||'Компания')+' · Все склады. Поступления из «Динамики закупок», продажи с учётом возвратов из отчёта продаж. '+(missing.length?'Итоги неполные. '+missing.join(', '):'')
+  for(const [m,category,brand,art,name,e,g,s] of companyRows){
+   const b=brand||'Без бренда'
+   if(m<a||m>z||($('brand').value&&$('brand').value!==b)||!(name+' '+art).toLowerCase().includes(term))continue
+   if(e||s){
+    const group=$('trendBy').value==='brand'?b:category||'Без однозначной группы'
+    if(!series.has(group))series.set(group,new Map())
+    const byMonth=series.get(group)
+    if(!byMonth.has(m))byMonth.set(m,[0,0])
+    const pair=byMonth.get(m)
+    pair[0]+=e;pair[1]+=s
+   }
+   const key=sku?JSON.stringify([b,art,name]):tab?b:m
+   if(!groups.has(key))groups.set(key,[sku?name:key,0,0,0,0,null,null,null,b+' · '+art,null,null,b,art])
+   const row=groups.get(key)
+   row[1]+=e;row[2]+=g;row[3]+=s;row[4]+=e+g
+  }
+  drawTrends(series,dates)
+  const rows=[...groups.values()]
+  const labels=[['Месяц','Бренд','Товар'][tab],'Внешние закупки','Внутри группы','Продано','Всего поступило']
+  const cols=[0,1,2,4,3]
+  $('cards').innerHTML=n?cols.slice(1).map(i=>'<article><small>'+labels[i]+', шт.</small><b>'+fmt(rows.reduce((v,r)=>v+r[i],0))+'</b></article>').join(''):''
+  if(!tab)for(const r of rows){
+   if(!purchaseMonths.has(r[0]))r[1]=r[2]=r[4]=null
+   if(!loadedSales.has(r[0]))r[3]=null
+  }
+  $('count').textContent='Строк — '+rows.length+' · Месяцев — '+n
+  return drawUnits(rows,cols,labels,sku)
+ }
+ const prev=months.find(m=>next(m)===a)
+ for(let [m,w,b,art,name,o,p,s,c,last,incoming,outgoing] of data.rows){
+ const carry=m===prev&&c!==0
+ b=b||'Без бренда'
+ if((m<a&&!carry)||m>z||($('wh').value&&$('wh').value!==w)||($('brand').value&&$('brand').value!==b)||!(name+' '+art).toLowerCase().includes(term))continue
+ let key=sku?JSON.stringify([b,art,name]):tab?b:w
+ if(!groups.has(key))groups.set(key,[sku?name:key,0,0,0,0,0,'','',b+' · '+(art||'без артикула'),0,0,b,art])
+ let r=groups.get(key)
+ if(carry){r[1]+=c;continue}
+ r[9]+=incoming;r[10]+=outgoing
+ r[1]+=o;r[2]+=p;r[3]+=s;if(m===z)r[4]+=c
+ if(last>r[6])r[6]=last
+ }
+ let rows=[...groups.values()]
+ for(let r of rows){
+ r[5]=r[3]/n
+ r[7]=r[3]>0?(r[4]<=r[5]?'Быстро':r[4]>3*r[5]?'Медленно':'Умеренно'):r[4]>0?'Без продаж':'Нет запаса'
+ }
+ if(sku&&$('status').selectedIndex>0)rows=rows.filter(r=>r[7]===$('status').value)
+ let labels=[['Подразделение','Бренд','Товар'][tab],'На начало','Приобретено','Продано','На конец','Продано / мес.','Последняя продажа','Темп','','Перемещение приход','Перемещение расход']
+ let cols=[0,1,2,3,9,10,4,5,...(sku?[6,7]:[])].filter(i=>i!==1||prev||a==='2025-01')
+ $('cards').innerHTML=n?[1,2,3,9,10,4].filter(i=>cols.includes(i)).map(i=>'<article><small>'+labels[i]+', шт.</small><b>'+fmt(rows.reduce((v,r)=>v+r[i],0))+'</b></article>').join(''):''
+ $('note').textContent=!n?'Выберите корректный период или загрузите файл.':(period.some((m,i)=>i&&next(period[i-1])!==m)?'Есть пропуски. Среднее только по загруженным месяцам. ':'')+(sku?'Предварительная оценка по запасу на конец и средним продажам. Быстро — запаса до 1 месяца включительно, медленно — свыше 3 месяцев. Без продаж — есть остаток, реализаций за период нет. Учитывайте сезонность и дату поступления.':'')
+ $('count').textContent='Строк в отчёте — '+fmt(rows.length)+' · Месяцев — '+n
+ drawUnits(rows,cols,labels,sku)
+}
+function drawUnits(rows,cols,labels,sku){
+ if(!cols.includes(sort))sort=3
+ const unfiltered=rows
+ const filters=cols.filter(i=>columnSelections.has(filterId(i)))
+ if(filters.length){
+  rows=rows.filter(r=>filters.every(i=>columnSelections.get(filterId(i)).has(getKey(r,i))))
+  $('count').textContent='Показано '+fmt(rows.length)+' из '+fmt(unfiltered.length)+' · Фильтры действуют только на таблицу'
+  $('clearColumns').hidden=false
+ }
+ $('head').innerHTML='<tr>'+cols.map(i=>'<th>'+labels[i]+(sort===i?(dir===1?' ↑':' ↓'):'')+'</th>').join('')+'</tr>'
+ document.querySelectorAll('#head th').forEach((h,j)=>{
+  const i=cols[j],btn=document.createElement('button')
+  btn.className='filterBtn'+(filters.includes(i)?' active':'')
+  btn.textContent=filters.includes(i)?'▼ '+columnSelections.get(filterId(i)).size:'▾'
+  btn.setAttribute('aria-label','Фильтр и сортировка — '+labels[i])
+  btn.onclick=e=>{e.stopPropagation();openColumn(i,labels[i],unfiltered)}
+  h.append(btn)
+  h.onclick=()=>{dir=i===sort?-dir:i===0?1:-1;sort=i;render()}
+ })
+ rows.sort((x,y)=>dir*(sort!==0&&byCompany()?(x[sort]||0)-(y[sort]||0):typeof x[sort]==='number'?x[sort]-y[sort]:x[sort].localeCompare(y[sort],'ru')))
+ if(byCompany()&&!tab)rows=rows.map(r=>[monthLabel(r[0]),...r.slice(1)])
+ const expand=(values,extra)=>sku?[values[0],...extra,...values.slice(1)]:values
+ prepareExport(expand(cols.map(i=>labels[i]),['Бренд','Артикул']),rows.map(r=>expand(cols.map(i=>r[i]),[r[11],r[12]])))
+ if(byCompany())exportData.details=$('note').textContent
+ if(filters.length)exportData.filters+=' · Отбор в таблице по столбцам '+filters.map(i=>labels[i]).join(', ')
+ $('bodyRows').innerHTML=rows.map(r=>'<tr>'+cols.map(i=>'<td>'+(typeof r[i]==='number'?fmt(r[i]):esc(r[i]||'—'))+(sku&&i===0?'<small>'+esc(r[8])+'</small>':'')+'</td>').join('')+'</tr>').join('')
+}
+let segment=0
+const classes=['Все позиции','Без продаж','Медленно','Умеренно','Быстро','Нет оценки']
+$('full').onclick=()=>{const dates=byCompany()?companyDates:months;$('from').value=dates[0]||'';$('to').value=dates.at(-1)||'';render()}
+for(const id of ['fast','slow','stockOnly','age','idle','buy'])$(id).onchange=render
+
+
+let turnFacts=[]
+function buildTurnover(){
+ const products=new Map()
+ function fact(m,b,a,n){
+  const key=JSON.stringify([b,a,n])
+  if(!products.has(key))products.set(key,new Map())
+  const byMonth=products.get(key)
+  if(!byMonth.has(m))byMonth.set(m,[m,'',b,a,n,0,0,0,0,'',0,0,'','','',0,0])
+  return byMonth.get(m)
+ }
+ for(const [b,a,n,values] of data.balances){
+  for(const [m,o,c,moved,v,mq,mv] of values){
+   const r=fact(m,b,a,n)
+   r[5]=o;r[8]=c;r[17]=v;r[18]=mq;r[19]=mv
+  }
+ }
+ for(const [m,type,,b,a,n,doc,q] of companyReceipts){
+  const r=fact(m,b,a,n)
+  r[6]+=q
+  r[type==='Внешняя'?15:16]+=q
+  const match=doc.match(/ от (\d{2})\.(\d{2})\.(\d{4})/)
+  if(q<=0||!match)continue
+  const day=match[3]+'-'+match[2]+'-'+match[1]
+  if(!r[12]||day<r[12])r[12]=day
+  if(day>r[13])r[13]=r[14]=day
+ }
+ for(const [y,p,,b,,a,n,q] of companySales){
+  const m=y+'-'+String(p).padStart(2,'0')
+  fact(m,b,a,n)[7]+=q
+ }
+ turnFacts=[]
+ for(const byMonth of products.values())for(const r of byMonth.values()){
+  if(r[7]>0)r[9]=r[0]
+  turnFacts.push(r)
+ }
+}
+function turnoverRows(period,term,fast,slow){
+ const company=byCompany()
+ const initialMonth=balanceDates().at(-1)
+ const initialDate=!useLots()&&initialMonth==='2025-01'?'2025-01-02':initialMonth+'-01'
+
+ const days=new Map(period.map(m=>[m,(Date.parse(next(m)+'-01')-Date.parse(m+'-01'))/86400000]))
+ if(company&&!useLots()&&days.has('2025-01'))days.set('2025-01',30)
+ const duration=[...days.values()].reduce((a,b)=>a+b,0)
+ const groups=new Map(),wh=$('wh').value,brand=$('brand').value
+ const endDate=Date.parse(next(period.at(-1))+'-01')-86400000
+ const ageFilter=$('age').value
+ for(const [m,w,b,art,name,o,p,s,c,last,i,x,receipt,recent,buy,ext,inner,v,mq,mv] of (company?turnFacts:data.rows)){
+  if(m>period.at(-1)||(wh&&w!==wh)||(brand&&(b||'Без бренда')!==brand)||
+     (term&&!(name+' '+art).toLowerCase().includes(term)))continue
+  const key=JSON.stringify([b,art,name])
+  if(!groups.has(key))groups.set(key,{name,art,b,sales:0,end:0,weighted:0,last:'',first:'',negative:false,ext:0,inner:0,opening:0,positive:false,activity:false})
+  const g=groups.get(key),start=company?o:c-p+s-i+x
+  if(o>0&&(!company||m===initialMonth))g.initial=true
+  if(receipt&&(!g.receipt||receipt<g.receipt))g.receipt=receipt
+  if(recent&&(!g.recent||recent>g.recent))g.recent=recent
+  if(buy&&(!g.buy||buy>g.buy))g.buy=buy
+  if(last>g.last)g.last=last
+  if(!days.has(m))continue
+  if(company){
+   g.ext+=ext;g.inner+=inner
+   if(m===period[0])g.opening+=o
+   if(s>0)g.positive=true
+   if(s||p||o||c)g.activity=true
+  }
+  g.sales+=s
+  if(m===period.at(-1)){g.end+=c;g.value=v||0;g.mq=mq||0;g.mv=mv||0}
+  if((start>0||c>0)&&(!g.first||m<g.first))g.first=m
+  if(start<0||c<0)g.negative=true
+  g.weighted+=(start+c)*days.get(m)/2
+ }
+ const rows=[]
+ for(const g of groups.values()){
+  if((company?!g.activity:g.sales===0&&g.end===0)||$('stockOnly').checked&&g.end<=0)continue
+  const avg=g.negative?null:g.weighted/duration
+  const turns=avg>0&&(!company||g.sales>=0)?g.sales/avg:null
+  const time=turns>0?duration/turns:null
+  const category=!g.sales&&g.end>0&&(!company||!g.positive)?1:time===null?5:time<=fast?4:time>slow?2:3
+  const receipt=g.initial&&!company?null:g.receipt||null
+  const since=g.initial?(company?initialDate:'2025-01-01'):receipt
+  const age=since?(endDate-Date.parse(since))/86400000:null
+  if(ageFilter==='initial'&&!g.initial)continue
+  if(ageFilter==='new'&&(g.initial||age===null||age>30))continue
+  if(Number(ageFilter)>0&&(age===null||age<Number(ageFilter)))continue
+  const idle=g.last?(endDate-(company?Date.parse(next(g.last)+'-01')-86400000:Date.parse(g.last)))/86400000:null
+  const limit=$('idle').value
+  if(limit==='never'?idle!==null:limit!==''&&(idle===null||idle<Number(limit)))continue
+  const buyFilter=$('buy').value
+  const flag=g.buy&&(company?g.buy.slice(0,7):g.buy)>g.last?(g.last?'after':'never'):''
+  if(buyFilter&&(!flag||(buyFilter!=='both'&&flag!==buyFilter)))continue
+  const sinceLast=g.recent?(endDate-Date.parse(g.recent))/86400000:null
+  rows.push([g.name,category,g.end,g.sales,avg,time,turns,g.last,g.first,receipt,age,g.b,g.art,g.negative,g.initial,idle,g.recent||null,sinceLast,g.buy||null,flag==='after'?'После продажи':flag==='never'?'Без продаж':g.buy?(company?'До или в месяц продажи':'До или в день продажи'):'—',g.opening,g.ext,g.inner,g.ext+g.inner,(g.value||0)/100,g.mq||0,(g.mv||0)/100])
+ }
+ return rows
+}
+function turnover(period,term){
+ const fast=Number($('fast').value),slow=Number($('slow').value)
+ const gap=period.some((m,i)=>i&&next(period[i-1])!==m)
+ if(!period.length||gap||!(fast>0&&slow>fast)){
+  for(const id of ['cards','count','head','bodyRows'])$(id).innerHTML=''
+  $('note').textContent=!period.length||gap?'Выберите непрерывный период с данными.':'Укажите положительные пороги. Второй должен быть больше первого.'
+  return
+ }
+ const company=byCompany()
+ const initialLabel=balanceDates().at(-1)==='2025-01'?(useLots()?'01.01.2025':'02.01.2025'):balanceDates().length?monthLabel(balanceDates().at(-1)):''
+ if(company){
+  const missing=[]
+  for(const [title,dates] of [[useLots()?'Партии товаров':'Ведомость товаров',new Set(balanceDates())],['Динамика закупок',purchaseMonths],['Продажи',loadedSales]]){
+   const absent=period.filter(m=>!dates.has(m))
+   if(absent.length)missing.push(title+' — '+absent.map(monthLabel).join(', '))
+  }
+  if(missing.length){
+   for(const id of ['cards','count','head','bodyRows'])$(id).innerHTML=''
+   $('note').textContent='Для расчёта загрузите недостающие месяцы или измените период. '+missing.join(' · ')
+   return
+  }
+ }
+ const all=turnoverRows(period,term,fast,slow)
+ const sum=rows=>rows.reduce((v,r)=>v+r[2],0)
+ $('cards').innerHTML=classes.map((label,i)=>{
+  const part=i?all.filter(r=>r[1]===i):all
+  return '<button class="'+(i===segment?'active':'')+'" aria-pressed="'+(i===segment)+'">'+label+'<b>'+fmt(part.length)+'</b><span>Остаток '+fmt(sum(part))+' шт.</span></button>'
+ }).join('')
+ document.querySelectorAll('#cards button').forEach((button,i)=>button.onclick=()=>{segment=i;sort=2;dir=-1;render()})
+ const order=company?[0,1,2,...(useLots()?[24,25,26]:[]),3,23,4,5,6,7,15,18,17,19,9,10,20,21,22,8]:[0,1,2,3,7,15,16,17,18,19,9,10,4,5,6,8]
+ const grid=gridFilters.table('turnover'+useLots(),segment?all.filter(r=>r[1]===segment):all,(r,j)=>{
+  const i=order[j],v=r[i]
+  if(i===0)return [v,r[11],r[12]||'без артикула'].join(' · ')
+  if(i===1)return classes[v]
+  if(i===7&&!v)return 'Нет данных о продаже'
+  if(i===8||i===7&&company)return v?monthLabel(v):'—'
+  if(i===9&&r[14]&&!v)return 'Был на '+initialLabel
+  if(i===10&&r[14])return '≥ '+fmt(v)
+  if([7,9,16,18].includes(i))return v?v.split('-').reverse().join('.'):'—'
+  return typeof v==='number'?fmt(v):v
+ },render)
+ const rows=grid.rows
+ $('note').textContent='Нажмите на карточку для отбора. Без продаж — ни одной реализации за выбранный период при положительном остатке на конец. Дни оборота ≈ средний запас × дни периода / продажи. Запас оценён по началу и концу каждого месяца с учётом его длины. При нулевом среднем или отрицательных остатках скорость не оценивается. Первое поступление — первый приход по документам за всю историю до конца периода, включая перемещения. Последняя продажа учитывает и месяцы до начала периода. Дни считаются на конец периода. Последнее поступление включает все приходы. Закупка учитывает только «Приобретение товаров и услуг». Фильтр «После последней продажи» учитывает закупки строго позже даты продажи. Прочерк в датах означает отсутствие документа. Знак ≥ означает минимальный срок для остатков на 01.01.2025. Это срок с первого прихода позиции, а не возраст текущей партии.'
+ if(company)$('note').textContent='Все склады. Январь 2025 с 02.01. Дни без продаж считаем с конца последнего месяца с продажами. Учитываем и месяцы до выбранного периода. Даты закупок берём из «Динамики закупок», включая передачи внутри холдинга.'
+ if(company&&useLots())$('note').textContent=$('note').textContent.replace('Январь 2025 с 02.01.','Остатки по партиям с НДС, включая маркетплейсы. Январь 2025 с 01.01.')
+ $('count').textContent=monthLabel(period[0])+' — '+monthLabel(period.at(-1))+' · Позиций '+fmt(rows.length)+' · Остаток '+fmt(sum(rows))+' шт. · Продано '+fmt(rows.reduce((v,r)=>v+r[3],0))+' шт.'
+ const labels=['Товар','Оценка','На конец, шт.','Продано, шт.','Средний запас, шт.','Дней на оборот','Оборотов за период','Последняя продажа','Первый месяц наличия в периоде','Первое поступление','Дней с поступления']
+ labels[15]='Дней с последней продажи'
+ labels[16]='Последнее поступление'
+ labels[17]='Дней с последнего поступления'
+ labels[18]='Последняя закупка'
+ labels[19]='Закупка относительно продажи'
+ if(company){
+  labels[7]='Последний месяц продаж'
+  labels[15]='Дней без продаж, минимум'
+  labels[9]='Первая закупка'
+  labels[10]='Дней с первой закупки или начального остатка'
+  labels[17]='Дней с последней закупки'
+  labels.push('На начало, шт.','Внешние, шт.','Внутри группы, шт.','Закуплено, шт.','На конец, ₽','Маркетплейсы, шт.','Маркетплейсы, ₽')
+  if(!order.includes(sort))sort=2
+ }
+ $('head').innerHTML='<tr>'+order.map(i=>'<th>'+labels[i]+(i===sort?(dir===1?' ↑':' ↓'):'')+'</th>').join('')+'</tr>'
+ document.querySelectorAll('#head th').forEach((h,j)=>h.onclick=()=>{const i=order[j];dir=sort===i?-dir:i===0?1:-1;sort=i;render()})
+ grid.mount($('head'),order.map(i=>labels[i]),(j,d)=>{sort=order[j];dir=d;render()})
+ rows.sort((a,b)=>{
+  if(sort===1)return gridFilters.compare(classes[a[1]],classes[b[1]],dir)
+  const x=a[sort],y=b[sort]
+  if(x==null||y==null||x===''||y==='')return Number(x==null||x==='')-Number(y==null||y==='')
+  return dir*(typeof x==='number'?x-y:x.localeCompare(y,'ru'))
+ })
+ const dateText=value=>value?value.split('-').reverse().join('.'):'—'
+ const note=r=>[!r[7]?'Нет продаж в истории':'',r[14]?'Был на '+(company?initialLabel:'01.01.2025')+', срок минимальный':!r[9]?'Дата неизвестна':'',r[13]?'Отрицательный остаток в истории':''].filter(Boolean).join(' · ')
+ const value=(r,i)=>i===1?classes[r[1]]:i===8?(r[8]?monthLabel(r[8]):''):r[i]
+ prepareExport([labels[0],'Бренд','Артикул',...order.slice(1).map(i=>labels[i]),'Примечание'],
+  rows.map(r=>[r[0],r[11],r[12],...order.slice(1).map(i=>value(r,i)),note(r)]))
+ if(company)exportData.details+=' · '+(useLots()?'Остатки по партиям с НДС.':'Остатки по ведомости.')+' Закупки по документам. Продажи по месяцам за вычетом возвратов. Сроки на конец периода.'
+ function display(r,i){
+  if(i===0)return esc(r[0])+'<small>'+esc(r[11]+' · '+(r[12]||'без артикула'))+(r[13]?' · Отрицательный остаток в истории':'')+'</small>'
+  if(i===1)return '<span class="badge t'+r[1]+'">'+classes[r[1]]+'</span>'
+  if(i===7&&!r[7])return company?'Нет данных о продаже':'Не было'
+  if(company&&i===7)return monthLabel(r[7])
+  if(i===9&&r[14]&&!r[9])return 'Был на '+(company?initialLabel:'01.01.2025')
+  if([7,9,16,18].includes(i))return dateText(r[i])
+  if(i===10&&r[14])return '≥ '+fmt(r[i])
+  const v=value(r,i)
+  return typeof v==='number'?fmt(v):esc(v||'—')
+ }
+ const body=$('bodyRows')
+ let offset=0
+ function showMore(){
+  const chunk=rows.slice(offset,offset+250)
+  body.insertAdjacentHTML('beforeend',chunk.map(r=>'<tr>'+order.map(i=>'<td>'+display(r,i)+'</td>').join('')+'</tr>').join(''))
+  offset+=chunk.length
+  if(offset<rows.length){
+   const cell=body.insertRow().insertCell()
+   cell.colSpan=order.length
+   const button=document.createElement('button')
+   button.textContent='Показать ещё · '+fmt(offset)+' из '+fmt(rows.length)
+   button.onclick=()=>{cell.parentElement.remove();showMore()}
+   cell.append(button)
+  }
+ }
+ body.replaceChildren()
+ body.parentElement.parentElement.scrollTop=0
+ showMore()
+}
+
+const buyerUI=(()=>{
+ const palette=['#175eb2','#009788','#e6a030','#895acd','#d45c62','#3c9eca','#728d37','#ae5787','#bb6933','#8797ab']
+ let newBranch=null,drill=null,onlyLost=false
+ let db={},months=[],sort=7,dir=-1,page=0,others=null
+ const val=id=>$(id).value
+ const options=(id,rows)=>$(id).replaceChildren(...rows.map(([k,v])=>new Option(v,k)))
+ function reset(){
+  drill=null;onlyLost=false
+  newBranch=null;$('newBar').open=false
+  for(const id of ['cover','newDept','newList','deptCmp','loss','lossDept'])gridFilters.clearTable(id)
+  $('lossMetric').value='v';$('lossLimit').value=30
+  $('deptCards').replaceChildren()
+  $('deptMode').value='group';$('deptQuery').value=''
+  $('buyerFind').value='';$('buyerTop').value='50';$('buyerDept').value=''
+  $('buyerFrom').value=months[0];$('buyerTo').value=months.at(-1)
+  others=null;sort=7;dir=-1;page=0;draw()
+ }
+ async function load(){
+  const res=await fetch('./buyers-data')
+  if(!res.ok)throw Error('Не удалось получить данные покупателей.')
+  db=await res.json();months=Object.keys(db).sort()
+  const sample=db[months[0]]?.sample
+  $('buyerLog').textContent=months.filter(m=>!db[m].sample).reverse().map(m=>monthLabel(m)+' · '+db[m].org+' · '+db[m].file+' · '+db[m].stamp+' · '+db[m].rows.length+' строк').join('\n')||'Полные отчёты ещё не загружены.'
+  $('buyerArea').hidden=!months.length
+  $('buyerAlert').hidden=!!months.length&&!sample
+  $('buyerAlert').textContent=sample?'Пример за январь 2025 · Только фрагмент выгрузки. Итоги относятся к показанным покупателям. После загрузки полного отчёта пример будет скрыт.':'В Администрировании загрузите продажи по контрагентам.'
+  if(!months.length)return
+  for(const id of ['buyerFrom','buyerTo'])options(id,months.map(m=>[m,monthLabel(m)]))
+  options('buyerDept',[['','Все подразделения'],...[...new Set(Object.values(db).flatMap(v=>v.rows.map(r=>r[0])))].sort().map(v=>[v,v])])
+  reset()
+ }
+ const rounded=v=>Math.sign(v)*Math.round(Math.abs(v))
+ const whole=v=>fmt(rounded(v))
+ const wholeRub=cents=>whole(cents/100)+' ₽'
+ function buyerDownload(btn,payload,...args){
+  for(const sheet of payload.sheets){
+   const money=sheet.headers.map((h,i)=>h.includes('₽')||(i>=2&&sheet.sheet.startsWith('Выручка ')))
+   sheet.rows=sheet.rows.map(row=>row.map((v,i)=>money[i]&&typeof v==='number'?rounded(v):v))
+  }
+  download(btn,payload,...args)
+ }
+ function trend(axis,counts){
+  const box=$('buyerTrend'),read=$('buyerTrendRead')
+  if(!axis.length){box.replaceChildren();read.textContent='Проверьте период';return}
+  const step=Math.max(1,Math.ceil(Math.max(0,...counts.values())/4))
+  const x=i=>axis.length===1?245:47+410*i/(axis.length-1),y=v=>176-40*v/step
+  const labels=axis.map(mm=>monthLabel('2025-'+mm).split(' ')[0])
+  let out='<svg viewBox="0 0 478 206" role="img" aria-label="Число покупателей по месяцам" font-size="12" fill="#455e79">'
+  for(let i=0;i<=4;i++){
+   const h=y(i*step)
+   out+='<path stroke="#dce7f2" d="M43 '+h+'H465"/><text x="39" y="'+(h+4)+'" text-anchor="end">'+fmt(i*step)+'</text>'
+  }
+  for(const yr of [2025,2026]){
+   const color=yr===2025?'#0f907f':'var(--accent)'
+   let path='',dots='',start=true
+   axis.forEach((mm,i)=>{
+    const v=counts.get(yr+'-'+mm)
+    if(v==null){start=true;return}
+    path+=(start?'M':'L')+x(i)+' '+y(v);start=false
+    dots+='<circle fill="'+color+'" cx="'+x(i)+'" cy="'+y(v)+'" r="'+(yr===2025?4:3)+'"/>'
+   })
+   out+='<path fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+(yr===2025?'6 4':'none')+'" d="'+path+'"/>'+dots
+  }
+  const notes=axis.map((mm,i)=>labels[i]+' · '+[2025,2026].map(yr=>{const v=counts.get(yr+'-'+mm);return yr+' — '+(v==null?'нет данных':fmt(v))}).join(' · '))
+  axis.forEach((mm,i)=>{
+   const left=i?(x(i-1)+x(i))/2:40,end=i===axis.length-1?478:(x(i)+x(i+1))/2
+   out+='<text x="'+x(i)+'" y="197" text-anchor="middle">'+labels[i].slice(0,3)+'</text><rect tabindex="0" x="'+left+'" width="'+(end-left)+'" height="206" fill="transparent"><title>'+notes[i]+'</title></rect>'
+  })
+  box.innerHTML=out+'</svg>'
+  read.textContent=notes.at(-1)
+  box.querySelectorAll('rect').forEach((el,i)=>el.onpointerenter=el.onfocus=el.onclick=()=>read.textContent=notes[i])
+ }
+ function graph(series,axis){
+  const values=series.flat().filter(v=>v!=null)
+  const hi=Math.max(0,...values),lo=Math.min(0,...values)
+  const y=v=>hi===lo?24:42-36*(v-lo)/(hi-lo)
+  const x=i=>series.length===1?110:9+i*202/(series.length-1)
+  let svg='<svg width="220" height="48" viewBox="0 0 220 48"><path d="M4 '+y(0)+' H216" stroke="var(--line)"/>'
+  for(const j of [0,1]){
+   const color=j?'var(--accent)':'#0f907f'
+   let path='',dots=''
+   series.forEach((pair,i)=>{
+    if(pair[j]==null)return
+    path+=(series[i-1]?.[j]==null?'M':'L')+x(i)+' '+y(pair[j])
+    dots+='<circle cx="'+x(i)+'" cy="'+y(pair[j])+'" r="'+(j?2.6:3.3)+'" fill="'+color+'"/>'
+   })
+   svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-dasharray="'+(j?'none':'5 3')+'"/>'+dots
+  }
+  series.forEach((pair,i)=>{
+   const left=i?(x(i-1)+x(i))/2:0,right=i===series.length-1?220:(x(i)+x(i+1))/2
+   const label=monthLabel('2025-'+axis[i]).split(' ')[0]+' · '+pair.map((v,j)=>(2025+j)+' — '+(v==null?'нет данных':wholeRub(v))).join(' · ')
+   svg+='<rect x="'+left+'" width="'+(right-left)+'" height="48" fill="transparent"><title>'+label+'</title></rect>'
+  })
+  return svg+'</svg>'
+ }
+ function insights(dates,dept,search){
+  const scope=others?'Остальные':dept||'Все подразделения'
+  const selected=w=>others?others.has(w):!dept||w===dept
+  const period=dates.length?monthLabel(dates[0])+' — '+monthLabel(dates.at(-1)):''
+  function report(id,title,headers,rows,note,extra=[],totalRow=null){
+   const head=$(id+'Head'),btn=$(id+'Excel')
+   const dateCol=id==='loss'?4:id==='newList'?3:-1
+   const cell=(r,i)=>r[i]==null?'—':i===dateCol?monthLabel(r[i]):typeof r[i]==='number'?(headers[i].includes('₽')?whole:fmt)(r[i]):r[i]
+   const g=gridFilters.table(id,rows,cell,draw)
+   head.innerHTML='<tr>'+headers.map(()=>'<th></th>').join('')+'</tr>'
+   g.plain(head,headers,(r,i)=>r[i])
+   if(totalRow)g.rows.unshift(totalRow)
+   $(id+'Rows').innerHTML=g.rows.map(r=>'<tr>'+headers.map((_,i)=>'<td>'+esc(String(cell(r,i)))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Нет строк по выбранным условиям</td></tr>'
+   btn.disabled=!g.rows.length
+   const info={title,filters:[period,scope,search].filter(Boolean).join(' · '),details:note}
+   btn.onclick=()=>buyerDownload(btn,{title,sheets:[{...info,sheet:title,headers,rows:dateCol>=0?g.rows.map(r=>r.map((v,i)=>i===dateCol&&v?monthLabel(v):v)):g.rows},...extra.map(s=>({...info,...s}))]},title,'buyerErr')
+   return g.rows
+  }
+  function coverage(period26,units,total,note){
+   const activity=[new Set(),new Set()],changes=new Map()
+   const baseline=new Map(),seen=new Set(),deptNames=new Set(units.keys())
+   const past=period26.map(m=>'2025'+m.slice(4))
+   for(const m of [...past,...period26]){
+    const current=m.startsWith('2026')
+    for(const [w,n,t,q,v] of db[m].rows){
+     const tax=t||ids.get(norm(n))||'',key=tax?'i'+tax:'n'+norm(n)
+     if(q>0||v>0)activity[+current].add(key)
+     if(current&&(q||v))seen.add(key)
+     if(!selected(w)||search&&!(n+' '+tax).toLowerCase().includes(search))continue
+     deptNames.add(w)
+     if(!changes.has(w))changes.set(w,new Map())
+     const delta=changes.get(w)
+     delta.set(key,(delta.get(key)||0)+(current?v:-v))
+     if(current)continue
+     if(!baseline.has(key))baseline.set(key,new Map())
+     const amounts=baseline.get(key)
+     amounts.set(w,(amounts.get(w)||0)+v)
+    }
+   }
+   const losses=new Map()
+   let lostCount=0,lostValue=0
+   for(const [key,amounts] of baseline){
+    if(seen.has(key))continue
+    const sum=[...amounts.values()].reduce((a,b)=>a+b,0)
+    if(sum<=0)continue
+    lostCount++;lostValue+=sum
+    for(const [w,v] of amounts){
+     if(!losses.has(w))losses.set(w,[0,0])
+     const loss=losses.get(w)
+     if(v>0)loss[0]++
+     loss[1]+=v
+    }
+   }
+   const net=[0,0,0]
+   function row(name,l,n,before,after,[up,down,delta]){
+    const other=delta-(after-before)-up-down
+    return [name,l,n,n-l,before/100,after/100,(after-before)/100,before>0?Math.round(10000*after/before)/100:null,up/100,down/100,other/100,delta/100]
+   }
+   const rows=[...deptNames].map(w=>{
+    const [l,before]=losses.get(w)||[0,0]
+    let n=0,after=0,up=0,down=0,delta=0
+    for(const c of units.get(w)?.values()||[]){if(c.places.size)n++;after+=c.v}
+    for(const [key,v] of changes.get(w)||[]){
+     delta+=v
+     if(activity[0].has(key)&&activity[1].has(key)){
+      if(v>0)up+=v
+      else down+=v
+     }
+    }
+    net[0]+=up;net[1]+=down;net[2]+=delta
+    return row(w,l,n,before,after,[up,down,delta])
+   }).sort((a,b)=>a[11]-b[11])
+   const sum=row('Итого по отбору',lostCount,total[1],lostValue,Math.round(total[3]*100),net)
+   const valid=period26.length>0&&rows.length>0
+   const info=period26.length?'2026 к 2025 · '+past.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Итог учитывает верхние фильтры раздела. Фильтры столбцов меняют только список подразделений.':note
+   $('coverNote').textContent=info
+   $('coverResult').textContent=!valid?'Нет данных для сравнения':(lostValue?'Покрыто '+fmt(sum[7])+'% потерь':'Потерь нет')+' · '+(sum[6]<0?'Не хватило ':'Сверх потерь ')+whole(Math.abs(sum[6]))+' ₽ · Общее изменение '+(sum[11]>0?'+':'')+whole(sum[11])+' ₽'
+   const shown=report('cover','Компенсация потерь',['Подразделение','Ушли','Новые','Разница, чел.','Потери, ₽','Выручка новых, ₽','Новые минус потери, ₽','Компенсация, %','Рост у действующих, ₽','Снижение у действующих, ₽','Прочее, ₽','Общее изменение, ₽'],rows,info,[],valid?sum:null)
+   shown.forEach((r,i)=>{
+    const cells=$('coverRows').rows[i].cells
+    if(r[7]!=null)cells[7].textContent+='%'
+    for(const j of [3,6,7,8,9,10,11]){
+     if(r[j]==null)continue
+     const sign=r[j]-(j===7?100:0)
+     if(sign)cells[j].classList.add(sign>0?'gain':'shortfall')
+    }
+   })
+  }
+  function newcomers(){
+   const full=m=>db[m]&&!db[m].sample
+   const period26=dates.filter(m=>m.startsWith('2026-')&&full(m))
+   const end=period26.at(-1)
+   const missing=[]
+   for(let m='2025-01';end&&m<=end;m=next(m))if(!full(m))missing.push(m)
+   const first=new Map(),company=new Map(),units=new Map()
+   if(end&&!missing.length)for(const m of months){
+    if(m<'2025-01'||m>end)continue
+    for(const [w,n,t,q,v] of db[m].rows){
+     const tax=t||ids.get(norm(n))||'',key=tax?'i'+tax:'n'+norm(n)
+     const positive=q>0||v>0
+     if(positive&&!first.has(key))first.set(key,m)
+     if(!selected(w)||!period26.includes(first.get(key))||search&&!(n+' '+tax).toLowerCase().includes(search))continue
+     if(!units.has(w))units.set(w,new Map())
+     for(const group of [company,units.get(w)]){
+      if(!group.has(key))group.set(key,{n,tax,first:first.get(key),places:new Set(),q:0,v:0})
+      const c=group.get(key)
+      if(positive)c.places.add(w)
+      c.q+=q;c.v+=v
+     }
+    }
+   }
+   function summarize(name,group){
+    let count=0,q=0,v=0
+    for(const c of group.values()){
+     if(c.places.size)count++
+     q+=c.q;v+=c.v
+    }
+    return [name,count,q,v/100,count?v/100/count:null]
+   }
+   const total=summarize(scope,company)
+   const note=!end?'Выберите период с продажами 2026 года.':missing.length?'Для проверки новых покупателей нужны полные выгрузки за пропущенные месяцы — '+missing.map(monthLabel).join(', '):
+    monthLabel(period26[0])+' — '+monthLabel(end)+' · Новых покупателей — '+fmt(total[1])+' · Продано — '+fmt(total[2])+' шт. · Выручка — '+whole(total[3])+' ₽'
+   $('newNote').textContent=note
+   coverage(end&&!missing.length?period26:[],units,total,note)
+   const summary=[...units].map(([name,group])=>summarize(name,group)).sort((a,b)=>b[3]-a[3])
+   const shown=report('newDept','Новые по подразделениям',['Подразделение','Новых покупателей','Продано, шт.','Выручка, ₽','На покупателя, ₽'],summary,note)
+   if(!units.has(newBranch))newBranch=null
+   function select(name){
+    newBranch=name
+    gridFilters.clearTable('newList')
+    draw()
+    $('newBar').open=true
+    $('newListRows').closest('.scroll').scrollTop=0
+    $('newBar').scrollIntoView({block:'start'})
+   }
+   shown.forEach(([name],i)=>{
+    const tr=$('newDeptRows').rows[i]
+    tr.classList.toggle('chosen',name===newBranch)
+    for(const j of [0,1]){
+     const btn=document.createElement('button')
+     btn.textContent=tr.cells[j].textContent
+     btn.onclick=()=>select(name)
+     tr.cells[j].replaceChildren(btn)
+    }
+   })
+   $('newBack').hidden=newBranch===null
+   $('newBack').onclick=()=>select(null)
+   const rows=[...(units.get(newBranch)||company).values()].map(c=>[c.n,c.tax,[...c.places].join('; ')||'Только возвраты',c.first,c.q,c.v/100]).sort((a,b)=>b[5]-a[5])
+   $('newTitle').textContent='Список новых покупателей · '+(newBranch??scope)
+   report('newList','Новые покупатели',['Покупатель','ИНН','Подразделение','Первая покупка','Продано, шт.','Выручка, ₽'],rows,$('newTitle').textContent+' · '+note)
+  }
+  const branches=new Map(),activeCompany=new Set()
+  const byDept=new Map(),clients=new Map(),ids=new Map()
+  const norm=n=>n.trim().toLowerCase().replace(/\s+/g,' ')
+  for(const m of months)for(const [,n,t] of db[m].rows)if(t){
+   const k=norm(n)
+   ids.set(k,ids.has(k)&&ids.get(k)!==t?'':t)
+  }
+  newcomers()
+  const mask=new Set(dates.map(m=>m.slice(5)))
+  const common=months.filter(m=>m.startsWith('2025-')&&mask.has(m.slice(5))&&!db[m].sample&&db['2026'+m.slice(4)]&&!db['2026'+m.slice(4)].sample)
+  const pairs=new Set(common.flatMap(m=>[m,'2026'+m.slice(4)]))
+  const range=new Set(dates),money=val('lossMetric')==='v',unit=money?'₽':'шт.',div=money?100:1
+  const limit=Math.max(1,Math.min(100,Math.round(+val('lossLimit')||30)))
+  $('lossLimit').value=limit
+  const cutoff=dates.at(-1),lastPurchase=new Map()
+  const monthIndex=m=>Number(m.slice(0,4))*12+Number(m.slice(5))
+  let gap=false
+  for(const m of months){
+   const history=m<=cutoff&&!db[m].sample
+   if(!history&&!range.has(m)&&!pairs.has(m))continue
+   const y=+m.slice(0,4)-2025
+   for(const [w,n,t,q,v] of db[m].rows){
+    const tax=t||ids.get(norm(n))||'',key=tax?'i'+tax:'n'+norm(n)
+    if(history&&(q>0||v>0))lastPurchase.set(key,m)
+    const match=(n+' '+tax).toLowerCase().includes(search)
+    if(range.has(m)&&selected(w)&&match){
+     if(!byDept.has(w))byDept.set(w,new Map())
+     const map=byDept.get(w)
+     if(!map.has(key))map.set(key,{n,tax,v:0})
+     map.get(key).v+=v
+    }
+    if(!pairs.has(m))continue
+    const positive=q>0||v>0
+    if(y&&positive)activeCompany.add(key)
+    if(!selected(w))continue
+    if(!branches.has(w))branches.set(w,new Map())
+    for(const group of [clients,branches.get(w)]){
+     if(!group.has(key))group.set(key,{n,tax,sum:[0,0],rub:[0,0],departments:new Set(),active:false,returns:false,match:false})
+     const c=group.get(key)
+     if(!y&&(q>0||v>0))c.departments.add(w)
+     c.match||=match
+     c.sum[y]+=money?v:q
+     c.rub[y]+=v
+     if(y&&positive)c.active=true
+     if(y&&(q<0||v<0))c.returns=true
+    }
+   }
+  }
+  const summary=[],top=[]
+  const share=(v,total)=>total>0?Math.round(10000*v/total)/100:null
+  for(const [w,map] of byDept){
+   const all=[...map.values()].sort((a,b)=>b.v-a.v),total=all.reduce((s,c)=>s+c.v,0)
+   const leaders=all.filter(c=>c.v>0)
+   summary.push([w,map.size,total/100,Math.round(total/map.size)/100,share(leaders.slice(0,10).reduce((s,c)=>s+c.v,0),total)])
+   leaders.slice(0,5).forEach(({n,tax,v},i)=>top.push([w,i+1,n,tax,v/100,share(v,total)]))
+  }
+  function cards(){
+   const query=norm(val('deptQuery')),mode=val('deptMode')
+   let names=summary.map(r=>r[0]).filter(w=>norm(w).includes(query))
+   const maps=new Map(byDept)
+   if(!query&&mode==='first')names=names.slice(0,3)
+   if(!query&&mode==='group'&&!dept){
+    names=summary.filter(r=>r[2]>0).map(r=>r[0])
+    if(names.length>10||others){
+     const rest=new Map()
+     for(const w of names.slice(others?0:9))for(const [k,c] of maps.get(w)){
+      rest.set(k,{...c,v:c.v+(rest.get(k)?.v||0)})
+     }
+     names=[...names.slice(0,others?0:9),'Остальные']
+     maps.set('Остальные',rest)
+    }
+   }
+   const expanded=new Set([...$('deptCards').querySelectorAll('details[open]')].map(d=>d.dataset.dept))
+   $('deptCards').innerHTML=names.map(w=>{
+    const all=[...maps.get(w).values()].sort((a,b)=>b.v-a.v),total=all.reduce((s,c)=>s+c.v,0)
+    const leaders=all.filter(c=>c.v>0)
+   return '<details class="deptBox" data-dept="'+esc(w)+'"'+(expanded.has(w)?' open':'')+'><summary class="deptLine deptTotal"><span>'+esc(w)+'</span><span><small>Выручка всего</small>'+wholeRub(total)+'</span></summary>'+
+    '<div class="deptLine deptLabels"><span>Покупатель</span><span>Покупки, ₽</span><span>Доля</span></div>'+ (leaders.slice(0,5).map(({n,tax,v},i)=>{
+    const pct=share(v,total)
+
+    return '<div class="deptLine"><span>'+(i+1)+'. '+esc(n)+'</span><span class="deptAmount">'+whole(v/100)+'</span><span class="deptShare" style="--pct:'+Math.min(100,pct||0)+'%">'+(pct==null?'—':fmt(pct)+'%')+'</span></div>'
+   }).join('')||'Нет положительных продаж')+'</details>'
+  }).join('')||'Нет данных'
+   const syncToggle=()=>{$('deptToggle').textContent=$('deptCards').querySelector('details[open]')?'Свернуть все':'Развернуть все'}
+   $('deptCards').querySelectorAll('details').forEach(d=>d.ontoggle=syncToggle)
+   syncToggle()
+  }
+  $('deptMode').onchange=()=>{$('deptQuery').value='';cards()}
+  $('deptQuery').oninput=cards
+  $('deptToggle').onclick=()=>{
+   const open=!$('deptCards').querySelector('details[open]')
+   $('deptCards').querySelectorAll('details').forEach(d=>d.open=open)
+   $('deptToggle').textContent=open?'Свернуть все':'Развернуть все'
+  }
+  report('deptCmp','Сравнение подразделений',['Подразделение','Клиентов','Выручка, ₽','На клиента, ₽','Доля ТОП-10, %'],summary.sort((a,b)=>b[2]-a[2]),'Включены клиенты с возвратами. Рейтинг по положительной выручке.',top.length?[{sheet:'ТОП-5',headers:['Подразделение','Место','Покупатель','ИНН','Выручка, ₽','Доля, %'],rows:top}]:[])
+  cards()
+  function analyze(group){
+   const rows=[],counts=[0,0,0,0],amounts=[0,0,0,0]
+   for(const [key,c] of group){
+    const [a,b]=c.sum
+    if(!c.match||a<=0||c.active&&(a-b)*100<a*limit)continue
+    const kind=c.active?1:activeCompany.has(key)?2:c.returns?3:0
+    const status=['Без покупок','Снижение','Покупает в другом подразделении','Только отрицательные итоги'][kind]
+    const change=c.rub[1]-c.rub[0]
+    counts[kind]++;amounts[kind]-=change
+    rows.push([c.n,c.tax,status,a/div,b/div,(b-a)/div,share(a-b,a),...(money?[]:[change/100]),lastPurchase.get(key)??null,[...c.departments].sort((a,b)=>a.localeCompare(b,'ru')).join('; ')||'—'])
+   }
+   return {rows,counts,amounts}
+  }
+  const monthsNote=common.length?'Общие месяцы 2025 и 2026 · '+common.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Снижение от '+limit+'% по '+(money?'сумме':'количеству'):'Нет общих месяцев'
+  $('lossMonths').textContent=monthsNote
+  const stats=new Map(),totals=[]
+  for(const [name,group] of branches){
+   const result=analyze(group),{counts,amounts}=result
+   if(search&&![...group.values()].some(c=>c.match))continue
+   stats.set(name,result)
+   totals.push([name,counts[0],amounts[0]/100,counts[1],amounts[1]/100,counts[2],counts[3],amounts.reduce((a,b)=>a+b,0)/100])
+  }
+  if(!stats.has(drill)){drill=null;onlyLost=false}
+  const shown=report('lossDept','Потери по подразделениям',['Подразделение','Потеряно клиентов','Потери по ним, ₽','Снизили закупки','Снижение по ним, ₽','В другом подразделении','Только возвраты','Снижение по списку, ₽'],totals.sort((a,b)=>b[2]-a[2]||b[7]-a[7]),monthsNote+' · Последний столбец включает переходы и возвраты. При росте выручки снижение отрицательное.')
+  function choose(name,only){
+   drill=name;onlyLost=only
+   gridFilters.clearTable('loss')
+   draw()
+   $('lossRows').closest('.scroll').scrollTop=0
+   $('lossBar').open=true
+   $('lossBar').scrollIntoView({block:'start'})
+  }
+  $('lossBack').hidden=drill===null
+  $('lossBack').onclick=()=>choose(null,false)
+  shown.forEach(([name,num],i)=>{
+   const tr=$('lossDeptRows').rows[i]
+   tr.classList.toggle('chosen',name===drill)
+   for(const j of num?[0,1]:[0]){
+    const btn=document.createElement('button')
+    btn.textContent=tr.cells[j].textContent
+    btn.title=j?'Только потерянные покупатели':'Все покупатели из сводки'
+    btn.onclick=()=>choose(name,j===1)
+    tr.cells[j].replaceChildren(btn)
+   }
+  })
+  const detail=stats.get(drill)||analyze(clients)
+  const rows=onlyLost?detail.rows.filter(r=>r[2]==='Без покупок'):detail.rows
+  const lost=detail.counts[0],down=onlyLost?0:detail.counts[1]
+  $('lossTitle').textContent='Список потерянных покупателей · '+(drill??scope)
+  const note=common.length?'Общие месяцы 2025 и 2026 · '+common.map(m=>monthLabel(m).split(' ')[0]).join(', ')+' · Без покупок — '+lost+' · Снижение от '+limit+'% — '+down+' · Снижение до фильтров таблицы — '+(money?whole:fmt)(rows.reduce((s,r)=>s-r[5],0))+' '+unit:'За выбранные месяцы нет полных пар отчётов за 2025 и 2026 годы. Загрузите их в Администрировании. Пример в расчёт не входит.'
+  const lossList=rows.sort((a,b)=>a[5]-b[5]).map(r=>{
+   const last=r.at(-2)
+   const elapsed=last?monthIndex(cutoff)-monthIndex(last):null
+   return [r[0],r[1],r.at(-1),r[2],last,elapsed,...r.slice(3,-2)]
+  })
+  for(let m=months[0];m&&m<=cutoff;m=next(m))if(!db[m]||db[m].sample)gap=true
+  const timing=cutoff?'Последняя покупка по всей компании на конец месяца ('+monthLabel(cutoff)+'). '+(gap?'Есть пропуски выгрузок, давность может быть завышена. ':''):''
+  $('lossInfo').textContent=timing+note
+  report('loss','Снижение закупок',['Покупатель','ИНН','Подразделение','Статус','Месяц последней покупки','Месяцев с последней покупки','2025, '+unit,'2026, '+unit,'Изменение, '+unit,'Снижение, %',...money?[]:['Изменение, ₽']],lossList,$('lossTitle').textContent+' · '+timing+note)
+  return (n,t)=>t||ids.get(norm(n))||''
+ }
+ for(const id of ['lossMetric','lossLimit'])$(id).onchange=()=>{gridFilters.clearTable('loss');gridFilters.clearTable('lossDept');draw()}
+ function draw(){
+  if(!months.length)return
+  let a=val('buyerFrom'),z=val('buyerTo'),dates=[]
+  for(let m=a;m&&m<=z;m=next(m))dates.push(m)
+  const search=val('buyerFind').trim().toLowerCase(),dept=val('buyerDept')
+  const resolveTax=insights(dates,dept,search)
+  const clientsByDept=new Map(),groups=new Map(),people=new Map()
+  let total=0,qty=0,unknown=0
+  dates.forEach((m,i)=>{
+   if(!db[m])return
+   unknown+=db[m].unknown[1]
+   for(const [w,n,rawTax,q,v] of db[m].rows){
+    const t=resolveTax(n,rawTax)
+    if(search&&!(n+' '+t).toLowerCase().includes(search))continue
+    const key=t?'i'+t:'n'+n.trim().toLowerCase().replace(/\s+/g,' ')
+    if(!clientsByDept.has(w))clientsByDept.set(w,new Set())
+    clientsByDept.get(w).add(key)
+    groups.set(w,(groups.get(w)||0)+v)
+    if(others?!others.has(w):dept&&dept!==w)continue
+
+    if(!people.has(key))people.set(key,[n,t,0,0,dates.map(k=>db[k]?0:null)])
+    const r=people.get(key);r[2]+=q;r[3]+=v;r[4][i]+=v;total+=v;qty+=q
+   }
+  })
+  const sorted=[...groups].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1])
+  const sum=sorted.reduce((s,r)=>s+r[1],0),bins=sorted.length>10?[...sorted.slice(0,9),['Остальные',sorted.slice(9).reduce((s,r)=>s+r[1],0)]]:sorted
+  let angle=-Math.PI/2
+  const pt=t=>[130+104*Math.cos(t),130+104*Math.sin(t)].join(' ')
+  const legend=bins.map(([w,v],i)=>{
+   const share=v/sum,start=angle;angle+=2*Math.PI*share
+   const count=i===9&&sorted.length>10?new Set(sorted.slice(9).flatMap(([name])=>[...clientsByDept.get(name)])).size:clientsByDept.get(w).size
+   const label=esc(w)+' · '+wholeRub(v)+' · '+fmt(share*100)+'%'
+   return ['<path data-part="'+i+'" fill="'+palette[i]+'" stroke="white" d="M130 130 L'+pt(start)+' A104 104 0 '+(share>.5?1:0)+' 1 '+pt(angle-(share===1?.00001:0))+' Z"><title>'+label+'</title></path>',
+   '<button data-part="'+i+'" class="'+((others?i===9:w===dept)?'active':'')+'"><i style="background:'+palette[i]+'"></i><span>'+esc(w)+'</span><span>'+fmt(count)+'</span><span>'+whole(v/100)+'</span><span>'+fmt(share*100)+'%</span></button>']
+  })
+  $('buyerPie').innerHTML=sum?'<svg class="buyerDisk" viewBox="0 0 260 260">'+legend.map(r=>r[0]).join('')+'<circle cx="130" cy="130" r="63" fill="white"/><text x="130" y="126" text-anchor="middle" font-size="21" font-weight="700">'+sorted.length+'</text><text x="130" y="145" text-anchor="middle" font-size="11">подразделений</text></svg>':'Нет положительной выручки'
+  $('buyerPieMore').hidden=sorted.length<=10&&groups.size===sorted.length
+  $('buyerLegend').innerHTML='<div class="legendHead"><i></i><span>Подразделение</span><span>Клиенты</span><span>Выручка, ₽</span><span>Доля</span></div>'+legend.map(r=>r[1]).join('')
+  $('buyerPieNote').textContent=(groups.size>sorted.length?'На диаграмме только подразделения с положительной выручкой. ':'')+(sorted.length>10?'Остальные — '+sorted.slice(9).map(r=>r[0]).join(', '):'')
+  $('buyers').querySelectorAll('[data-part]').forEach(el=>el.onclick=()=>{
+   const i=+el.dataset.part
+   if(sorted.length>10&&i===9){others=others?null:new Set(sorted.slice(9).map(r=>r[0]));$('buyerDept').value=''}
+   else{others=null;$('buyerDept').value=dept===bins[i][0]?'':bins[i][0]}
+   if(others||val('buyerDept'))$('buyerTop').value='0'
+   page=0;draw()
+  })
+  $('buyerStats').innerHTML=[['Покупатели',fmt(people.size)],['Выручка, млн ₽',fmt(total/1e8)],['Продано, шт.',fmt(qty)]].map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('')
+  const axis=[...new Set(dates.map(m=>m.slice(5)))].sort()
+  const years=[2025,2026]
+  const paired=axis.filter(mm=>years.every(y=>db[y+'-'+mm]&&!db[y+'-'+mm].sample))
+  const totals=new Map()
+  const chart=new Map(),counts=new Map()
+  for(const mm of axis)for(const yr of [2025,2026]){
+   const k=yr+'-'+mm
+   if(!db[k])continue
+   const sums=new Map(),monthly=new Map()
+   chart.set(k,sums)
+   for(const [w,n,t,q,v] of db[k].rows){
+    if(others?!others.has(w):dept&&dept!==w)continue
+    const tax=resolveTax(n,t)
+    const key=tax?'i'+tax:'n'+n.trim().toLowerCase().replace(/\s+/g,' ')
+    if(!search||(n+' '+tax).toLowerCase().includes(search))monthly.set(key,(monthly.get(key)||0)+v)
+    if(!people.has(key))continue
+    sums.set(key,(sums.get(key)||0)+v)
+    if(paired.length&&!paired.includes(mm))continue
+    if(!totals.has(key))totals.set(key,[0,0,0,0])
+    const row=totals.get(key),j=yr-2025
+    row[j]+=q;row[j+2]+=v
+   }
+   counts.set(k,[...monthly.values()].filter(v=>v>0).length)
+  }
+  trend(axis,counts)
+  const available=years.map(y=>axis.some(mm=>db[y+'-'+mm]))
+  const comparison=paired.length?'Продано и выручка за общие месяцы 2025 и 2026 ('+paired.map(mm=>monthLabel('2025-'+mm).split(' ')[0].toLowerCase()).join(', ')+'). К АППГ — изменение 2026 к 2025. Прочерк в процентах — нет положительной базы. ':'Общих месяцев нет. Показаны доступные итоги без расчёта процентов. '
+  const list=[...people].map(([key,[n,t,q,v,series]])=>[n,t,q,v/100,series.filter(x=>x>0).length,series,key])
+   .sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0],'ru'))
+  const chosen=others?'Остальные':dept
+  $('pieLeaders').hidden=!chosen
+  $('pieClear').onclick=()=>{others=null;$('buyerDept').value='';page=0;draw()}
+  $('pieTitle').textContent='ТОП-5 · '+chosen+' · '+Math.min(5,list.length)+' из '+list.length
+  $('pieList').innerHTML=chosen?list.slice(0,5).map(([name,tax,,amount],i)=>{
+   const width=amount>0?100*amount/list[0][3]:0
+   return '<div style="display:grid;grid-template-columns:32px 1fr auto;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line)"><span>'+(i+1)+'</span><span style="overflow-wrap:anywhere">'+esc(name)+(tax?' <small>ИНН '+esc(String(tax))+'</small>':'')+'<span style="display:block;margin-top:5px;border-radius:3px;height:4px;background:#1776bf;width:'+width+'%"></span></span><b>'+wholeRub(Math.round(amount*100))+'</b></div>'
+  }).join('')||'Нет покупателей за выбранный период':''
+  $('pieList').scrollTop=0
+  const change=(a,b)=>paired.length&&a>0?Math.round((b-a)*10000/a)/100:null
+  const ranking=list.map(([n,t,,,active,series,key])=>{
+   const [q0,q1,v0,v1]=totals.get(key)||[0,0,0,0]
+   return [n,t,active,available[0]?q0:null,available[1]?q1:null,change(q0,q1),
+    available[0]?v0/100:null,available[1]?v1/100:null,change(v0,v1),series,key]
+  }).sort((a,b)=>b[7]-a[7]||b[6]-a[6])
+  const top=+val('buyerTop'),src=top?ranking.slice(0,top):ranking
+  const headers=['Покупатель','ИНН','Месяцев с покупками','Продано 2025, шт.','Продано 2026, шт.','Продано к АППГ, %','Выручка 2025, ₽','Выручка 2026, ₽','Выручка к АППГ, %']
+  const cell=(r,i)=>r[i]==null||r[i]===''?'—':i<2?r[i]:i===5||i===8?(r[i]>0?'+':'')+fmt(r[i])+'%':(i===6||i===7?whole:fmt)(r[i])
+  const grid=gridFilters.table('buyers',src,cell,()=>{page=0;draw()})
+  const rows=grid.rows.sort((a,b)=>gridFilters.compare(a[sort],b[sort],dir))
+  const th=i=>'<th data-order="'+i+'"'+(i<3?' rowspan="2"':'')+'>'+(i<3?headers[i]:['2025','2026','К АППГ, %'][i%3])+(sort===i?(dir>0?' ↑':' ↓'):' ↕')+'</th>'
+  $('buyerHead').innerHTML='<tr>'+[0,1,2].map(th).join('')+'<th colspan="3">Продано, шт.</th><th colspan="3">Выручка, ₽</th><th rowspan="2">'+ 'Выручка по месяцам<div style="font-size:12px;text-align:center"><span style="color:#0f907f">┄┄ 2025</span>　<span style="color:var(--accent)">━━ 2026</span></div></th></tr><tr>'+[3,4,5,6,7,8].map(th).join('')+'</tr>'
+  function order(i,d){sort=i;dir=d;page=0;draw()}
+  $('buyerHead').querySelectorAll('[data-order]').forEach((el,i)=>el.onclick=()=>order(i,i===sort?-dir:i<2?1:-1))
+  grid.mount($('buyerHead'),headers,order,'[data-order]')
+  const period=monthLabel(a)+' — '+monthLabel(z),scope=others?'Остальные':dept||'Все подразделения'
+  $('buyerCaption').textContent=scope+' · '+rows.length+' из '+people.size
+  $('buyerNote').textContent=(a>z?'Проверьте период. ':period+' · ')+comparison+(unknown?'Без покупателя по компании исключено '+wholeRub(unknown)+'. ':'')+'ТОП-50 по выручке 2026, при её отсутствии — 2025. Число активных месяцев и карточки — за весь выбранный период.'
+  function show(){
+   const i=page*100
+   $('buyerRows').innerHTML=rows.slice(i,i+100).map(r=>'<tr>'+headers.map((_,j)=>'<td>'+esc(cell(r,j))+'</td>').join('')+'<td>'+graph(axis.map(mm=>[2025,2026].map(yr=>{const sums=chart.get(yr+'-'+mm);return sums?(sums.get(r[10])||0):null})),axis)+'</td></tr>').join('')
+   $('buyerPage').textContent=rows.length?(i+1)+'–'+Math.min(i+100,rows.length)+' из '+rows.length:'Нет покупателей'
+   $('buyerPrev').disabled=!page;$('buyerNext').disabled=i+100>=rows.length
+   $('buyerRows').closest('.scroll').scrollTop=0
+  }
+  $('buyerPrev').onclick=()=>{page--;show()};$('buyerNext').onclick=()=>{page++;show()};show()
+  const btn=$('buyerExcel');btn.disabled=!rows.length
+  btn.onclick=()=>{
+   const title=(db[a]?.sample?'Пример · ':'')+'Покупатели',info={title,filters:period+' · '+scope,details:'Продажи с НДС. '+comparison}
+   const sheets=[{...info,sheet:'Покупатели',headers,rows:rows.map(r=>r.slice(0,9))}]
+   for(let i=0;i<dates.length;i+=23)sheets.push({...info,sheet:'Выручка '+(1+i/23),headers:[...headers.slice(0,2),...dates.slice(i,i+23).map(monthLabel)],rows:rows.map(r=>[r[0],r[1],...r[9].slice(i,i+23).map(x=>x==null?null:x/100)])})
+   sheets.push({...info,sheet:'Подразделения',filters:period,headers:['Подразделение','Выручка, ₽'],rows:[...groups].map(([w,v])=>[w,v/100])})
+   buyerDownload(btn,{title,sheets},title,'buyerErr')
+  }
+ }
+ for(const id of ['buyerFrom','buyerTo','buyerDept','buyerTop','buyerFind'])$(id)[id==='buyerFind'?'oninput':'onchange']=()=>{if(id!=='buyerTop'){newBranch=null;others=null;drill=null;onlyLost=false;gridFilters.clearTable('loss')};page=0;draw()}
+ $('buyerReset').onclick=()=>{gridFilters.clearTable('buyers');reset()}
+ $('buyerForm').onsubmit=async e=>{
+  e.preventDefault()
+  const file=$('buyerFile').files[0],btn=$('buyerSend'),msg=$('buyerMsg')
+  btn.disabled=true;msg.textContent='Проверяем файл…'
+  try{
+   async function send(replace){
+    const res=await fetch('./buyers-import',{method:'POST',headers:{Filename:encodeURIComponent(file.name),Replace:replace?'1':'0'},body:file})
+    const data=await res.json()
+    if(!res.ok)throw Error(data.error||'Ошибка загрузки')
+    return data
+   }
+   let result=await send(false)
+   if(result.confirm){
+    if(!confirm('Заменить данные покупателей за '+result.confirm.map(monthLabel).join(', ')+'?')){msg.textContent='Отменено';return}
+    result=await send(true)
+   }
+   gridFilters.clearTable('buyers');await load();msg.textContent='Загружено месяцев — '+result.months.length;$('buyerFile').value=''
+  }catch(err){msg.textContent=err.message}finally{btn.disabled=false}
+ }
+ return {refresh:async()=>{try{await load()}catch(e){$('buyerMsg').textContent=$('buyerAlert').textContent=e.message;$('buyerAlert').hidden=false;console.error(e)}}}
+})()
+
+function showSection(){
+ const buyer=location.hash==='#buyers'
+ $('buyers').hidden=!buyer
+ if(buyer||location.hash==='#admin'){
+  loadingWheel.start()
+  buyerUI.refresh().finally(loadingWheel.done)
+ }
+ if(buyer){
+  $('catalog').hidden=$('admin').hidden=$('stock').hidden=true
+  document.title='Покупатели'
+  for(const link of document.querySelectorAll('aside a')){
+   if(link.hash==='#buyers')link.setAttribute('aria-current','page')
+   else link.removeAttribute('aria-current')
+  }
+  window.scrollTo(0,0)
+  return
+ }
+ const home=!location.hash
+ $('catalog').hidden=!home
+ if(home){
+  $('admin').hidden=$('stock').hidden=true
+  document.title='Навигатор отчётов'
+  for(const a of document.querySelectorAll('aside a')){
+   if(a.getAttribute('href')==='./index.html')a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+  }
+  window.scrollTo(0,0)
+  return
+ }
+ const admin=location.hash.split('/')[0]==='#admin'
+ $('stock').hidden=admin
+ $('admin').hidden=!admin
+ const inventory=inInventory()
+ $('moveGuide').hidden=inventory
+ $('stockGuide').hidden=!inventory
+ document.title=admin?'История данных':inventory?'Анализ запасов':'Движение товаров'
+ document.querySelector('#stock h1').textContent=document.title
+ document.querySelector('#stock nav').hidden=inventory
+ $('basis').parentElement.hidden=inventory
+ $('lotSection').hidden=!inventory
+ $('staleBox').hidden=$('turnTitle').hidden=!inventory
+ $('tableLabel').textContent=inventory?'Оборачиваемость по товарам':'Таблица движения товаров'
+ if(!admin){
+  if(inventory)$('basis').value='company'
+  if(ready){
+   if(inventory&&!$('wh').parentElement.hidden)setBasis()
+   tab=inventory?3:0;sort=inventory?2:0;dir=inventory?-1:1;segment=0
+   $('tableBox').open=true;render()
+  }
+ }
+ for(const link of document.querySelectorAll('aside a')){
+  if(link.getAttribute('href')===(admin?'./index.html#admin':inventory?'./index.html#inventory':'./index.html#movement'))link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ window.scrollTo(0,0)
+}
+let reportsStarted=false
+window.addEventListener('hashchange',()=>loadingWheel.switchTo(()=>{
+ showSection()
+ if(location.hash&&location.hash!=="#buyers"&&!reportsStarted){loadingWheel.start();startReports()}
+}))
+showSection()
+$('submitBtn').disabled=true
+$('note').textContent='Загрузка отчётов…'
+if(location.hash&&location.hash!=="#buyers")startReports()
+else loadingWheel.done()
+function startReports(){
+ reportsStarted=true
+ Promise.all([load(),loadPurchases(),loadSales(),fetch('./sales-data').then(r=>r.json())]).then(results=>{
+ companySales=results[3];refreshCompany();$('submitBtn').disabled=false
+}).catch(e=>{$('note').textContent=$('msg').textContent=$('purchaseMsg').textContent='Не удалось загрузить отчёты. '+e.message}).finally(loadingWheel.done)
+}
+</script><style>
+#filterPopup{position:fixed;z-index:1000;background:white;color:var(--ink,#173b61);padding:8px;border:1px solid var(--line,#c5d7ef);border-radius:12px;box-shadow:0 9px 30px #152e5729;font:15px/1.4 "Segoe UI",sans-serif;box-sizing:border-box}
+#filterPopup input,#monthSearch{box-sizing:border-box;width:100%;min-width:0;color:inherit;background:white;border:1px solid var(--line,#c5d7ef);border-radius:7px;font:inherit;padding:8px 10px}
+#filterPopup input:focus,#monthSearch:focus{outline:2px solid var(--accent,#1664b3);outline-offset:-1px}
+#filterResults{overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#filterResults>div{padding:7px 10px;border-radius:6px;overflow-wrap:anywhere;cursor:pointer}
+#filterResults>[aria-selected=true]{background:var(--tint,#def0ff);font-weight:600}
+#filterResults>div:hover{background:#e2f2ff}
+#monthSearch{margin-top:10px;font-size:15px}
+</style>
+<div id="filterPopup" hidden>
+<input id="filterQuery" type="search" role="combobox" autocomplete="off" aria-controls="filterResults" aria-autocomplete="list" aria-expanded="true" placeholder="Введите первые буквы…">
+<div id="filterResults" role="listbox"></div>
+</div>
+<script>
+(()=>{
+ // The three reports expose different columns for their free-text search.
+ const field=document.querySelector('#q,#search,#query')
+ if(field){
+  const suggestions=document.createElement('datalist')
+  suggestions.id='productSuggestions'
+  document.body.append(suggestions)
+  field.setAttribute('list',suggestions.id)
+  let previous,values=[]
+  field.addEventListener('input',()=>{
+   const q=field.value.trim().toLowerCase()
+   suggestions.replaceChildren()
+   if(!q)return
+   const [rows,columns]=field.id==='search'?[raw,[5,6]]:field.id==='q'?[data?.rows,[3,4]]:[data,[6,7,8,9]]
+   if(!rows)return
+   if(previous!==rows){
+    const unique=new Set()
+    for(const row of rows)for(const i of columns)if(row[i])unique.add(String(row[i]))
+    values=Array.from(unique,v=>[v,v.toLowerCase()])
+    previous=rows
+   }
+   const first=[],other=[]
+   for(const [value,key] of values){
+    if(key.startsWith(q))first.push(value)
+    else if(other.length<30&&key.includes(q))other.push(value)
+    if(first.length===30)break
+   }
+   suggestions.replaceChildren(...first.concat(other).slice(0,30).map(v=>new Option(v,v)))
+  })
+ }
+ const popup=document.getElementById('filterPopup'),input=document.getElementById('filterQuery'),list=document.getElementById('filterResults')
+ const normalize=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim()
+ let source=null,items=[],active=-1
+ function close(focus=false){
+  if(!source)return
+  const old=source
+  source=null
+  popup.hidden=true
+  if(focus)old.focus({preventScroll:true})
+ }
+ function position(){
+  if(!source)return
+  const rect=source.getBoundingClientRect()
+  const above=innerHeight-rect.bottom<270&&rect.top>innerHeight-rect.bottom
+  const width=Math.min(innerWidth-16,Math.max(rect.width,315))
+  popup.style.width=width+'px'
+  popup.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px'
+  popup.style.top=above?'auto':rect.bottom+4+'px'
+  popup.style.bottom=above?innerHeight-rect.top+4+'px':'auto'
+  list.style.maxHeight=Math.max(60,Math.min(294,(above?rect.top:innerHeight-rect.bottom)-85))+'px'
+ }
+ function highlight(index){
+  list.children[active]?.setAttribute('aria-selected','false')
+  active=index
+  if(index<0){input.removeAttribute('aria-activedescendant');return}
+  const row=list.children[index]
+  row.setAttribute('aria-selected','true')
+  input.setAttribute('aria-activedescendant',row.id)
+  row.scrollIntoView({block:'nearest'})
+ }
+ function suggest(){
+  const q=normalize(input.value),parts=q.split(/\s+/)
+  const first=[],other=[]
+  for(const option of source.options){
+   if(option.disabled||option.hidden)continue
+   const name=normalize(option.text)
+   if(name.startsWith(q))first.push(option)
+   else if(parts.every(part=>name.includes(part)))other.push(option)
+  }
+  items=first.concat(other)
+  active=-1
+  list.replaceChildren(...items.map((opt,i)=>{
+   const row=document.createElement('div')
+   row.id='suggestion-'+i
+   row.dataset.index=i
+   row.setAttribute('role','option')
+   row.textContent=opt.text
+   return row
+  }))
+  list.scrollTop=0
+  if(!items.length)list.textContent='Совпадений нет'
+  highlight(items.length?(q?0:Math.max(0,items.findIndex(o=>o.selected))):-1)
+ }
+ function choose(index){
+  const select=source,option=items[index]
+  if(!select||!option||!select.contains(option))return
+  close(true)
+  if(option.selected)return
+  select.selectedIndex=option.index
+  for(const name of ['input','change'])select.dispatchEvent(new Event(name,{bubbles:true}))
+ }
+ function open(select,initial=''){
+  close()
+  const months=document.getElementById('monthPicker')
+  if(months)months.open=false
+  source=select
+  input.value=initial
+  input.setAttribute('aria-label','Поиск · '+(source.getAttribute('aria-label')||source.labels?.[0]?.firstChild?.textContent||'Выберите значение'))
+  popup.hidden=false
+  position()
+  input.focus({preventScroll:true})
+  suggest()
+ }
+ const canSearch=el=>el instanceof HTMLSelectElement&&!el.disabled&&!el.multiple&&el.id!=='palette'
+ document.addEventListener('mousedown',e=>{
+  if(e.button===0&&canSearch(e.target)){e.preventDefault();open(e.target)}
+  else if(!popup.contains(e.target))close()
+ })
+ document.addEventListener('keydown',e=>{
+  if(!canSearch(e.target)||e.ctrlKey||e.metaKey)return
+  const show=['ArrowDown','ArrowUp','Enter',' ','F4'].includes(e.key)
+  if(show||e.key.length===1){e.preventDefault();open(e.target,show?'':e.key)}
+ })
+ input.oninput=suggest
+ input.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();close(true)}
+  if(e.key==='Tab')close(true)
+  if(e.key==='Enter'){e.preventDefault();choose(active)}
+  if(items.length&&['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault()
+   highlight((active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length)
+  }
+ }
+ list.onmousedown=e=>e.preventDefault()
+ list.onclick=e=>{
+  const row=e.target.closest('[data-index]')
+  if(row)choose(Number(row.dataset.index))
+ }
+ window.addEventListener('resize',position)
+ window.addEventListener('scroll',e=>{if(!popup.contains(e.target))close()},true)
+ window.addEventListener('hashchange',()=>close())
+ document.addEventListener('focusin',e=>{if(!popup.contains(e.target))close()})
+})()
+</script>
+</html>
+
+

@@ -1,0 +1,1825 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'">
+<script src="data.js"></script><script src="static.js"></script><title>Демо · Анализ продаж</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#183632;font:14px/1.45 "Segoe UI",sans-serif}main{padding:22px 2.2%;max-width:1800px;margin:auto}
+header,.line,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:17px}small,label,.sub{color:#546e69;font-size:13px}button,input,select{font:inherit;color:inherit;border:1px solid #cfdfdb;border-radius:7px;background:white;padding:8px 10px;max-width:100%}button,select,th{cursor:pointer}button:hover{border-color:#09826b}button.primary{background:#087861;color:white;border:0;padding:10px 16px;font-weight:600}button:disabled{opacity:.6}
+.filters{margin:18px 0;align-items:end}.filters label{flex:1;min-width:145px}.filters select{display:block;width:100%;margin-top:4px;color:#173631;font-size:14px}
+#kpis,.two{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);margin:14px 0}
+article,.box{background:white;border:1px solid #dfe9e6;border-radius:13px;padding:16px;min-width:0}article{padding:14px}article b{font-size:clamp(19px,1.6vw,30px);display:block;margin:6px 0;letter-spacing:-.5px}article:first-child b,.pos{color:#087862}.neg{color:#b34832}article small{display:block;margin-top:4px}.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 12px}
+#chart{display:block;width:100%;overflow-x:auto}svg{display:block;width:100%;min-width:530px;font:12px "Segoe UI",sans-serif}#ranking{margin-top:12px}.rank{display:block;width:100%;border:0;border-radius:5px;text-align:left;padding:6px 0;font-size:13px}.rank:hover{background:#f0f7f6}.rank .line{flex-wrap:nowrap;gap:4px}.rank span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rank b{white-space:nowrap}.track{background:#ebf3f0;height:6px;border-radius:5px;margin-top:5px}.track div{background:#16977e;height:100%;border-radius:5px}
+.scroll{overflow:auto;max-height:58vh;margin-top:12px}table{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-numeric:tabular-nums}td,th{padding:11px 10px;border-bottom:1px solid #e3edea;text-align:right;white-space:nowrap}th{background:#edf5f2;color:#355a54;position:sticky;top:0;z-index:2;font-size:13px}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:185px;max-width:360px;position:sticky;left:0;background:white;z-index:1}th:first-child{z-index:3;background:#edf5f2}tr:hover td{background:#f1f8f6}td small{display:block}#quality{margin:12px 0;color:#74532a;background:#fff6e5;border-radius:9px;padding:10px 14px;font-size:13px}#err{color:#ae412b}#caption{margin:9px 0}
+@media(max-width:1280px){#kpis{grid-template-columns:repeat(auto-fit,minmax(153px,1fr))}.two{grid-template-columns:1fr}}@media(max-width:650px){.box{padding:10px}#kpis{grid-template-columns:1fr 1fr}}
+tbody tr:first-child td{background:#e5f3ed;font-weight:700}#rows td:first-child{min-width:230px}#head th{white-space:normal;min-width:118px}#head th:first-child{min-width:230px}</style>
+<style>
+body{padding-left:218px}aside{box-sizing:border-box;position:fixed;inset:0 auto 0 0;width:218px;background:#073f39;color:#fff;padding:26px 13px;z-index:10;font:14px "Segoe UI",sans-serif}aside div{font-weight:750;font-size:18px;padding:0 10px}aside p{font-size:11px;color:#a6cec6;letter-spacing:1.4px;margin:32px 10px 12px}aside a{display:block;padding:13px 10px;margin:5px 0;border-radius:8px;color:#ddf0ed;text-decoration:none}aside a:hover,aside a[aria-current]{background:#126357;color:white;font-weight:650}aside footer{position:absolute;bottom:22px;left:23px;color:#a6cec6;font-size:12px}
+@media(max-width:980px){body{padding-left:0}aside{position:static;display:flex;align-items:center;flex-wrap:wrap;width:100%;padding:6px}aside p,aside footer{display:none}aside a{padding:9px}}
+</style>
+<style id="appearance">
+:root{--page:#f5f5f7;--ink:#1d1d1f;--muted:#52525b;--accent:#0066cc;--past:#92bced;--nav:#20232d;--navText:#e6e9f2;--line:#dcdfe6;--tint:#e4efff;--hover:#f1f6ff;--gain:#087543;--loss:#ba3429;--radius:17px}
+:root[data-palette="google"]{--page:#edf3fc;--ink:#17233d;--muted:#45566e;--accent:#414ab5;--past:#48b7ab;--nav:#dce7fa;--navText:#192e57;--line:#cad6e9;--tint:#e2e5ff;--hover:#f0f2ff;--gain:#006d55;--loss:#b3261e;--radius:23px}
+body{background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{background:var(--nav);color:var(--navText);overflow:auto}
+aside p,aside footer,aside a,aside label{color:var(--navText)}
+aside a:hover,aside a[aria-current],button.primary,button.active,form button{background:var(--accent);border-color:var(--accent);color:white}
+aside label{display:block;margin:24px 9px;font-size:14px}
+#palette{display:block;margin-top:6px;color:var(--ink);width:100%;font-size:15px;padding:9px}
+button,select,input,.panel,details,article,.box{border-color:var(--line)}
+button:hover,select:hover,input:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--past);outline-offset:2px}
+#admin a,summary,article:first-child b,header strong{color:var(--accent)}
+#note,#count,.sub,main label,small{color:var(--muted)}
+.filters select,main label>*{color:var(--ink)}
+.pos{color:var(--gain)}.neg{color:var(--loss)}
+article,.panel,.box{border-radius:var(--radius);box-shadow:0 2px 5px #14275106}
+#kpis,#cards{display:flex;flex-wrap:wrap;gap:14px}
+#kpis article,#cards article,#cards button{flex:1 1 332px;min-width:0;padding:18px 20px;margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;overflow-wrap:anywhere}
+#kpis article .sub{font-size:26px;font-weight:600;line-height:1.12;letter-spacing:-.55px;color:var(--ink);margin-bottom:auto}
+#kpis article b,#cards b{font-size:36px;line-height:1.2;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+#kpis article strong{font-size:21px}#kpis article small{font-size:26px;line-height:1.25}
+#cards article{border-top-color:var(--accent)}#cards button{font-size:45px;line-height:1.1;letter-spacing:-1px;border-radius:var(--radius)}
+#cards button span{font-size:20px;letter-spacing:normal}
+#stock{max-width:1900px;padding-inline:2.2%}
+main h2,#admin h2{font-size:23px}
+#ranking .rank{font-size:19.5px;padding:9px 0}#ranking .rank span{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.rank:hover,tr:hover td,#rows tr:hover td{background:var(--hover)}
+.track{background:var(--page)}.track div{background:var(--accent)}
+.two{grid-template-columns:minmax(0,1.65fr) minmax(395px,1fr)}
+.scroll{border-radius:10px;max-height:68vh;scrollbar-color:var(--past) var(--page)}
+table{font-size:21px;line-height:1.35}
+#stock table,#admin table{font-size:22.5px;border-collapse:separate;border-spacing:0}
+table td,table th{padding:14px 13px;border-color:var(--line)}
+table th,#head th:first-child,table th:first-child{font-size:19.5px;background:var(--tint);color:var(--ink);vertical-align:bottom}
+#head th,#admin th{min-width:170px;overflow-wrap:anywhere}
+table td small{font-size:19.5px}
+#rows td:first-child,#head th:first-child,#bodyRows td:first-child{min-width:290px;overflow-wrap:anywhere}
+#rows tr:first-child td{background:var(--tint)}
+#bodyRows td:first-child,#stock th:first-child{position:sticky;left:0;z-index:1;background:white}
+#stock th:first-child{z-index:3;background:var(--tint)}#stock th{z-index:2}
+@media(max-width:1310px){.two{grid-template-columns:1fr}}
+@media(max-width:980px){aside label{margin:4px 10px}#palette{margin:0;width:auto;display:inline-block}}
+@media(max-width:770px){#rows td:first-child,#bodyRows td:first-child,#head th:first-child{left:auto!important;position:static}#head th:first-child{position:sticky}#ranking .rank .line{flex-wrap:wrap}}
+#kpis{display:grid;grid-template-columns:1.15fr .85fr 1.17fr 1fr .83fr;gap:10px;overflow-x:auto;padding-bottom:5px}
+#kpis article{min-width:172px;padding:16px 12px;container-type:inline-size;overflow-wrap:normal}
+#kpis article b{font-size:clamp(22px,1.85vw,36px);white-space:nowrap}
+#kpis article small{width:100%;font-size:clamp(16px,1.15vw,22px);line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+#kpis article small span{display:inline}
+#tablePanel table{font-size:clamp(16px,1.1vw,20px)}
+#tablePanel th{font-size:clamp(15px,1vw,18px);min-width:150px;overflow-wrap:normal}
+#tablePanel td,#tablePanel th{padding:11px 10px}
+@media(max-width:1200px){#kpis{grid-template-columns:repeat(5,minmax(202px,1fr))}}
+[hidden]{display:none!important}
+#dashboard .two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#dashboard .two .line:first-child{min-height:44px}
+#dashboard svg{min-width:0;font-size:16px;font-weight:500}
+#dashboard .key{margin-left:10px}
+#ranking{max-height:max(560px,65vh);overflow:auto;padding-right:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;align-items:stretch}
+#dashboard .two small{font-size:15px}
+#tablePanel .scroll{max-height:calc(100vh - 315px);min-height:150px}
+#tablePanel .sub{margin-top:10px}
+#ranking .rank{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px}
+#ranking .rank:hover{border-color:var(--accent)}
+#ranking .rank .rankName{font-size:16px;font-weight:600;margin-bottom:auto;line-height:1.2}
+#ranking .rank .line{width:100%;font-variant-numeric:tabular-nums}
+#ranking .rank .track{margin:0;width:100%;height:5px}
+#ranking .rank .prior{background:var(--past)}
+#ranking .rank .decline{background:var(--loss);margin-left:auto}
+#ranking .rank .line strong{white-space:nowrap}
+@media(max-width:1170px){#ranking{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:940px){#dashboard .two{grid-template-columns:1fr}}
+@media(max-width:550px){#ranking{grid-template-columns:1fr}}
+#tablePanel table{font-size:clamp(14px,.94vw,17px)}
+#tablePanel #head{position:sticky;top:0;z-index:4}
+#tablePanel #head th{position:static;font-size:clamp(13px,.88vw,16px);min-width:83px;text-align:center;vertical-align:middle;padding:8px 6px;background:#eaf4ff;color:#19395b}
+#tablePanel #head tr:first-child th{background:#cce5ff;font-weight:700;font-size:clamp(15px,1vw,18px);border-right:2px solid white}
+#tablePanel #head th[scope=colgroup]{cursor:default}
+#tablePanel #head th[data-col="0"],#tablePanel #rows td:first-child{position:sticky;left:0;min-width:180px;text-align:left;padding-left:10px}
+#tablePanel #head tr:nth-child(2) th:nth-child(4n+1),#tablePanel #rows td:nth-child(4n+2){border-left:2px solid var(--line)}
+#tablePanel td{padding:9px 8px}
+@media(max-width:690px){#tablePanel #head th[data-col="0"],#tablePanel #rows td:first-child{left:auto}}
+aside a{font-size:17px;font-weight:600;background:#def0ff;color:#173b61;line-height:1.3;padding:13px 10px;margin:8px 0}
+aside a:hover{background:#beddff;color:#123962}
+aside a[aria-current]{background:#1664b3;color:#fff}
+#kpis article,#cards article,#cards button:not(.active){background:#e2f2ff;border-color:#b1d6fa}
+#cards button:not(.active):hover{background:#cbe7ff}
+#cards article{border-top-color:#529ae0}
+@media(min-width:981px){aside{width:250px}body{padding-left:250px}}
+@media(max-height:560px){aside footer{display:none}}
+#ranking .rankName{overflow-wrap:anywhere;width:100%;text-align:left}
+.rankGrid{display:grid;width:100%;grid-template-columns:auto minmax(0,1.48fr) minmax(0,.92fr) minmax(0,1.1fr);gap:7px 5px;text-align:right;align-items:center;font-variant-numeric:tabular-nums;font-size:clamp(13px,.93vw,16px)}
+.rankGrid small:nth-child(4n+1){text-align:left}
+#ranking .rankGrid b{white-space:normal;overflow-wrap:anywhere}
+#ranking .rankGrid .track{margin-top:4px;height:4px}
+.rankGrid strong{overflow-wrap:anywhere}
+#ranking .rank{container-type:inline-size}
+@container (max-width:290px){
+ .rankGrid{font-size:12px;column-gap:4px}
+ .rankGrid small{font-size:12px}
+ .rankGrid b{letter-spacing:-.25px}
+}
+@media(max-width:1370px) and (min-width:941px){#ranking{gap:10px}#ranking .rank{padding:7px}}
+.impacts{width:100%;border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-size:clamp(13px,.9vw,16px);font-variant-numeric:tabular-nums}
+.impact{display:flex;justify-content:space-between;gap:2px 6px;flex-wrap:wrap;line-height:1.6}
+.impact strong{white-space:nowrap}
+.impact:last-child{font-weight:700}
+#factorPanel{margin-top:16px}
+#factorPanel .scroll{max-height:440px}
+#factorHead th button{background:transparent;color:inherit;font:inherit;font-weight:700;text-align:inherit;border:none;padding:4px;width:100%;white-space:normal;cursor:pointer}
+#factorHead th button:hover{color:var(--accent);text-decoration:underline}
+#inventory{margin-bottom:14px}
+#buyPanel{margin-bottom:16px}
+#buyPanel .scroll{max-height:350px}
+#buyPanel table{width:100%;font-size:clamp(14px,.94vw,17px)}
+#buyPanel thead{position:sticky;top:0;z-index:3}
+#buyPanel td:nth-child(13),#buyPanel td:nth-child(14){color:var(--accent);font-weight:700}
+#buyPanel th,#buyPanel td{padding:8px 7px;border-color:var(--line)}
+#buyPanel th{position:static;background:#eaf4ff;text-align:center;min-width:84px;vertical-align:middle}
+#buyPanel tr:first-child th{background:#cce5ff;border-right:2px solid white;font-size:16px}
+#buyPanel th button{border:0;background:none;color:inherit;font:inherit;font-weight:bold;padding:0}
+#buyPanel th button:hover{text-decoration:underline}
+#buyPanel td:first-child{white-space:normal;min-width:145px;text-align:left;max-width:360px}
+#buyPanel tbody td{font-weight:400;background:white}
+#buyPanel .sum td{background:var(--tint);font-weight:700}
+#buyPanel td:nth-child(odd):not(:first-child){border-left:1px solid var(--line)}
+#buyPanel .sub{margin-top:8px}
+#buyPanel select{max-width:min(310px,78vw)}
+
+#mixPanel summary{cursor:pointer}
+#mixPanel .scroll{max-height:58vh}
+#mixPanel table{width:100%;font-size:14px}
+#mixPanel th{white-space:normal;vertical-align:middle;background:#cce5ff;min-width:104px}
+#mixPanel td{padding:7px 9px}
+#mixPanel :is(td,th):is(:first-child,:nth-child(4),:nth-child(8)){white-space:normal;min-width:175px;text-align:left}
+#mixPanel td:nth-child(4){min-width:240px}
+#mixPanel td:nth-child(8){color:var(--accent);font-weight:600}
+#mixPanel tbody tr:first-child td{background:inherit;font-weight:inherit}
+#mixPanel .line{gap:12px;margin:10px 0;flex-wrap:wrap}
+#managers>summary{cursor:pointer;margin-bottom:10px}
+#agePanel summary{cursor:pointer}
+#agePanel .line{margin-top:12px;gap:12px;flex-wrap:wrap}
+#ageDays{width:96px}
+#agePanel table{width:100%;font-size:15px}
+#agePanel td,#agePanel th{padding:7px 12px}
+#agePanel thead{position:sticky;top:0;z-index:2}
+#agePanel th{position:static;background:#eaf4ff;cursor:pointer}
+#agePanel thead tr:first-child th{background:#cce5ff;text-align:center}
+#agePanel th:first-child[rowspan],#agePanel td:first-child{text-align:left}
+#agePanel tbody tr:first-child td{background:var(--tint);font-weight:700}
+#agePanel button.ageLink{border:0;background:transparent;padding:2px;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px}
+#agePanel button.ageLink:hover{background:var(--tint)}
+#agePanel td:nth-child(3),#agePanel td:nth-child(6){color:var(--accent);font-weight:600}
+#agePanel .scroll{max-height:55vh}
+#managers table{width:100%;font-size:clamp(14px,.94vw,17px)}
+#managers .scroll{max-height:calc(100vh - 320px);min-height:160px}
+#managers thead{position:sticky;top:0;z-index:4}
+#managers th{position:static;padding:8px;background:#eaf4ff;text-align:center;vertical-align:middle;white-space:normal;min-width:82px}
+#managers thead tr:first-child th{background:#cce5ff;border-right:2px solid white;font-size:16px}
+#managers th button{background:none;color:inherit;font:inherit;font-weight:700;padding:0;border:0;cursor:pointer}
+#managers th button:hover{color:var(--accent);text-decoration:underline}
+#managers td{padding:5px 10px;border-color:var(--line)}
+#managers td:first-child,#managers th[rowspan]:first-child{min-width:190px;max-width:280px;white-space:normal;text-align:left;position:sticky;left:0}
+#managers tbody tr:not(:first-child) td:first-child{background:white}
+#managers tbody tr:first-child td{background:var(--tint)}
+#managers tbody tr:not(:first-child):hover td{background:#edf6ff}
+#managers td:nth-child(2),#managers td:nth-child(5),#managers td:last-child{border-left:1px solid var(--line)}
+#managers svg{width:100%;min-width:190px;height:48px}
+#managers .legend{font-size:14px;font-weight:500;margin-top:4px}
+#managers .legend i{display:inline-block;width:18px;border-top:3px solid;margin:0 6px 3px 10px}
+#managers .sub{margin-top:8px}
+
+#prices .line{gap:10px}
+#prices #priceLimit{width:78px}
+#prices #priceOnly{width:16px;height:16px;vertical-align:middle;accent-color:var(--accent)}
+#prices small{display:block;margin:10px 0;line-height:1.5}
+#prices table{font-size:clamp(14px,.94vw,17px);width:100%}
+#prices th{background:#cce5ff;vertical-align:middle;min-width:100px;white-space:normal}
+#prices td,#prices th{padding:10px;border-color:var(--line)}
+#prices th button{font:inherit;font-weight:700;text-align:inherit;background:none;color:inherit;white-space:normal;border:none;padding:0}
+#prices td{font-weight:400;background:transparent;vertical-align:top}
+#prices .priceName{min-width:240px;max-width:390px;white-space:normal;text-align:left}
+#prices .person{min-width:190px;max-width:260px;text-align:left;white-space:normal}
+#prices .flag{font-weight:700;color:#ad331f;background:#fff0eb}
+#prices .detail{background:var(--tint);text-align:left;white-space:normal}
+#prices .detail div{display:flex;gap:16px;flex-wrap:wrap;padding:5px 0}
+#prices .priceName button{background:none;color:var(--accent);font-weight:700;border:0;padding:0 0 4px;text-align:left}
+#prices .scroll{max-height:530px}
+#prices #priceFoot{margin-top:12px}
+
+#stockWarehouse{max-width:min(390px,78vw)}
+#stockChart{overflow:auto;margin-top:10px}
+#stockChart .months{display:flex;gap:4px;min-width:max-content}
+#stockChart .month{flex:1;min-width:112px;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#stockChart .bars{height:196px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 24px/100% 37px;position:relative;display:flex;justify-content:center;margin-bottom:5px}
+#stockChart .bars:after{content:"";position:absolute;left:0;right:0;top:var(--zero);border-top:1px solid var(--muted)}
+#stockChart .column{position:relative;width:55px}
+#stockChart .column i{position:absolute;left:12%;width:76%;border-radius:4px}
+#stockChart .column span{position:absolute;left:0;width:100%;font-size:13px}
+
+#factorPanel th{white-space:normal;vertical-align:middle;font-size:15px;min-width:146px;cursor:default}
+#factorPanel td{font-size:16px;white-space:nowrap}
+#factorPanel tr>:first-child{min-width:220px;white-space:normal}
+#factorPanel td small{max-width:300px}
+#factorPanel h3{font-size:17px;margin:18px 0 6px}
+#factorPanel p{margin:7px 0;line-height:1.55}
+#conclusion{padding:10px 16px;background:var(--hover);border-radius:10px;font-size:16px}
+#method{font-size:15px;color:var(--muted)}
+#method summary{cursor:pointer;font-weight:600;color:var(--accent);padding:12px 0 4px}
+#periodBox{position:relative;flex:1.2;min-width:175px;font-size:13px;color:var(--muted)}
+#periodBox summary{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;margin-top:4px;background:white;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:14px;color:var(--ink)}
+#periodBox summary:after{content:'▾'}
+#period{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#monthPanel{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(368px,88vw);padding:14px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #172b5626;max-height:65vh;overflow:auto}
+#monthGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}
+#monthGrid label{display:flex;gap:7px;align-items:center;min-width:0;padding:7px;border-radius:7px;color:var(--ink);cursor:pointer;font-size:14px}
+#monthGrid label:has(:checked){background:var(--tint)}
+#monthGrid input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+#monthGrid small{display:block;font-size:11px;color:var(--muted)}
+#periodNote{margin:-6px 0 14px;font-size:14px;color:var(--muted)}
+@media(max-height:650px){aside footer{display:none}}
+#pickValues{border:1px solid var(--line);border-radius:15px;width:min(420px,94vw);color:var(--ink);padding:16px}
+#pickValues::backdrop{background:#0c193738}
+#pickList{height:32vh;overflow:auto;margin:8px 0}
+#pickList label{display:flex;gap:7px;align-items:center;padding:5px;cursor:pointer}
+#pickList input{width:auto}
+#pickSearch{width:100%;margin:10px 0}
+#pickValues button{margin:3px}
+
+#buyPanel summary,#tablePanel summary{font-size:19px;font-weight:700;cursor:pointer;color:var(--ink)}
+#buyPanel[open] summary,#tablePanel[open] summary{margin-bottom:10px}
+#buyPanel th button.colPick,#tablePanel th button.colPick{font:600 13px 'Segoe UI',sans-serif;min-width:19px;padding:1px 4px;border:1px solid #afc9e2;border-radius:5px;background:#ffffff90;color:#234672;margin-left:4px;vertical-align:middle}
+#buyPanel th button.colPick.chosen,#tablePanel th button.colPick.chosen,#pickApply{color:white;background:var(--accent)}
+#pickValues button{font-size:14px}
+#pickList label{font-size:14px;overflow-wrap:anywhere}
+#pickList input{flex:none}
+#tablePanel #head th,#buyPanel th{min-width:94px}
+#tablePanel #head th[data-col="0"]{z-index:5}
+</style>
+<style>aside{overflow-y:auto}
+#pageWheel{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#f0f6ff66;pointer-events:none}
+#pageWheel[hidden]{display:none!important}
+#pageWheel>div{display:grid;justify-items:center;gap:9px;background:white;border:1px solid #d4deef;border-radius:20px;padding:18px 26px;box-shadow:0 12px 42px #0d254324;color:#19304b;font:600 15px "Segoe UI",sans-serif}
+#pageWheel svg{animation:rollTyre 1.15s linear infinite;filter:drop-shadow(0 2px 2px #14285033)}
+@keyframes rollTyre{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#pageWheel svg{animation:none}}
+[data-key]{display:inline-block;padding:3px 6px;border-radius:6px;transition:background .12s,box-shadow .12s}
+[data-key].lit{background:#e2eeff;box-shadow:inset 0 0 0 2px #528be4;color:#112e63}
+.trendKey [data-key="1"].lit{background:#fff1df;box-shadow:inset 0 0 0 2px #ee974c}
+rect[data-series].lit{stroke:var(--ink);stroke-width:1.5}
+.column.lit i{outline:2px solid var(--ink)}
+g[data-series].lit path,g[data-series].lit polyline{stroke-width:4}
+g[data-series].lit circle{stroke-width:3}
+</style>
+<div id="chartTip" hidden style="position:fixed;z-index:9999;pointer-events:none;padding:10px 14px;color:#fff;background:#12253af5;white-space:pre-line;line-height:1.6;font-size:14px;border-radius:10px;box-shadow:0 3px 14px #172b4c30;max-width:90vw"></div>
+<div id="pageWheel"  role="status"><div>
+<svg viewBox="-50 -50 100 100" width="70" height="70" aria-hidden="true">
+<defs>
+<linearGradient id="rimMetal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#93a6bd"/><stop offset=".76" stop-color="#f3f7ff"/><stop offset="1" stop-color="#738497"/></linearGradient>
+<path id="rimSpoke" d="M-5 0 -6 -12 -12 -30 -5 -31 0 -16 5 -31 12 -30 6 -12 5 0Z" fill="url(#rimMetal)" stroke="#697887" stroke-width=".6"/>
+</defs>
+<circle r="47" fill="#242c38" stroke="#121923" stroke-width="4" stroke-dasharray="5 1.6"/>
+<circle r="42" fill="none" stroke="#444d59" stroke-width="2"/>
+<circle r="31" fill="#121b26" stroke="url(#rimMetal)" stroke-width="5"/>
+<circle r="23" fill="#606d7e" stroke="#283646" stroke-width="3" stroke-dasharray="2 6"/>
+<path d="M15 -15Q29 0 15 15" stroke="#ea632e" stroke-width="6" fill="none"/>
+<use href="#rimSpoke"/><use href="#rimSpoke" transform="rotate(72)"/><use href="#rimSpoke" transform="rotate(144)"/><use href="#rimSpoke" transform="rotate(216)"/><use href="#rimSpoke" transform="rotate(288)"/>
+<circle r="9" stroke="url(#rimMetal)" stroke-width="4" fill="#244ba0"/>
+</svg>Загрузка…</div></div>
+<script>
+const loadingWheel=(()=>{
+ const wheel=document.getElementById('pageWheel')
+ let pending=1
+ function start(){pending++;wheel.hidden=false}
+ let destination=location.hash.split('/')[1]
+ window.addEventListener('hashchange',()=>{destination=location.hash.split('/')[1]})
+ function done(){
+  pending=Math.max(0,pending-1);wheel.hidden=!pending
+  if(!pending&&destination){
+   const target=document.getElementById(destination)
+   destination=null
+   if(!target||!target.closest('main:not([hidden])'))return
+   for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
+   const top=target.closest('details,.finPlots,.finControls,.box')||target
+   requestAnimationFrame(()=>{top.style.scrollMarginTop='14px';top.scrollIntoView({block:'start'})})
+  }
+ }
+ function switchTo(fn){
+  start()
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn()}finally{done()}}))
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)wheel.hidden=!pending})
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('aside a')
+  if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
+  if(a.pathname!==location.pathname){wheel.hidden=false;setTimeout(()=>{wheel.hidden=!pending},8000)}
+ })
+ return {start,done,switchTo}
+})()
+;(()=>{
+ const tip=document.getElementById('chartTip')
+ function hideTip(){tip.hidden=true}
+ window.addEventListener('scroll',hideTip,true)
+ window.addEventListener('blur',hideTip)
+ window.addEventListener('hashchange',hideTip)
+ document.addEventListener('pointerout',hideTip)
+ let last=[]
+ function highlight(nodes){
+  if(last.length===nodes.length&&last.every((v,i)=>v===nodes[i]))return
+  last.forEach(n=>n.classList.remove('lit'))
+  last=nodes
+  nodes.forEach(n=>n.classList.add('lit'))
+ }
+ function distance(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)
+ }
+ document.addEventListener('pointermove',e=>{
+  const svg=e.target.closest('.trendScroll svg,#managerRows svg')
+  let hits=[]
+  if(svg){
+   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+   let best=Infinity
+   for(const g of svg.querySelectorAll('g[data-series]')){
+    let prev=null,d=Infinity
+    for(const c of g.querySelectorAll('circle')){
+     const pos={x:c.cx.baseVal.value,y:c.cy.baseVal.value}
+     d=Math.min(d,distance(p,prev&&!c.hasAttribute('data-break')?prev:pos,pos))
+     prev=pos
+    }
+    if(d<best-.1){hits=[g];best=d}
+    else if(Number.isFinite(d)&&Math.abs(d-best)<.1)hits.push(g)
+   }
+  }else{
+   const bar=e.target.closest('[data-series]')
+   if(bar)hits=[bar]
+  }
+  const nodes=[]
+  for(const hit of hits){
+   const box=hit.closest('#managers,.box,.panel')
+   const key=box?.querySelector('[data-key="'+hit.dataset.series+'"]')
+   if(key)nodes.push(hit,key)
+  }
+  highlight(nodes)
+  const mark=e.target.closest('.hit,[data-month],.column[data-series],#managerRows svg rect')
+  const label=mark?.getAttribute('aria-label')||mark?.querySelector('title')?.textContent
+  if(!label){hideTip();return}
+  const title=mark.querySelector('title')
+  if(title){mark.setAttribute('aria-label',label);title.remove()}
+  mark.removeAttribute('title')
+  tip.textContent=label.split(' · ').join('\n')
+  tip.hidden=false
+  const x=e.clientX+16,y=e.clientY+15
+  tip.style.left=Math.max(4,x+tip.offsetWidth>innerWidth-6?e.clientX-tip.offsetWidth-14:x)+'px'
+  tip.style.top=Math.max(4,y+tip.offsetHeight>innerHeight-6?e.clientY-tip.offsetHeight-14:y)+'px'
+ })
+ document.addEventListener('pointerout',e=>{if(!e.relatedTarget)highlight([])})
+ window.addEventListener('blur',()=>highlight([]))
+})()
+</script>
+
+<style>
+body main>header:first-child h1{font:700 26px/1.25 "Segoe UI",sans-serif;margin:0}
+body main details.guide{display:block;margin:10px 0 15px;padding:0 14px;background:var(--soft,#f1f6ff);border:1px solid var(--line,#cadbf0);border-radius:12px;text-align:left;box-shadow:none}
+body main details.guide[hidden]{display:none!important}
+body main details.guide>summary,body main #method.guide>summary{display:list-item;color:var(--accent,#155ba3);font:600 15px/1.4 "Segoe UI",sans-serif;cursor:pointer;padding:10px 0;margin:0}
+body main details.guide p{font:400 15px/1.5 "Segoe UI",sans-serif;max-width:90ch;margin:0 0 12px;color:inherit}
+body main .panel,body main .box{border-radius:16px}
+body main :is(.panel,.box) h2,body main #turnTitle h2,body main details:is(.panel,.box)>summary{font:700 20px/1.35 "Segoe UI",sans-serif}
+</style>
+<style>
+#gridPicker{border:1px solid var(--line);border-radius:16px;width:min(440px,95vw);color:var(--ink);padding:18px;max-height:94vh;font:14px "Segoe UI",sans-serif}
+#gridPicker::backdrop{background:#10244250}
+#gridPicker button,.gridClear{font-size:14px;margin:4px 3px;padding:7px}
+#gridPicker input[type=search]{display:block;width:100%;margin:10px 0;padding:9px}
+#gridOptions{height:34vh;overflow:auto;margin:6px 0;border-block:1px solid var(--line)}
+#gridOptions label{display:flex;align-items:center;gap:9px;padding:6px;cursor:pointer;overflow-wrap:anywhere;color:inherit}
+#gridOptions label:hover{background:#edf4ff}
+#gridOptions input{width:auto;flex:none}
+#gridApply{background:var(--accent);color:white}
+body table thead th button.gridPick{display:inline-block;width:auto;min-width:19px;padding:1px 4px;margin:1px 0 1px 4px;background:#ffffffa8;color:#234672;font:600 13px "Segoe UI",sans-serif;border:1px solid #afc9e2;border-radius:5px;cursor:pointer;vertical-align:middle}
+body table thead th button.gridPick.on{background:var(--accent);color:white}
+</style>
+<dialog id="gridPicker" aria-labelledby="gridTitle">
+<strong id="gridTitle"></strong><br>
+<button id="gridUp">По возрастанию ↑</button><button id="gridDown">По убыванию ↓</button>
+<input id="gridSearch" type="search" placeholder="Поиск в столбце">
+<button id="gridAll">Выбрать найденные</button><button id="gridNone">Снять выбор</button>
+<div id="gridOptions"></div>
+<button id="gridApply">Применить</button><button id="gridReset">Сбросить</button><button id="gridCancel">Отмена</button>
+</dialog>
+<script>
+const gridFilters=(()=>{
+ const states=new Map(),el=id=>document.getElementById('grid'+id)
+ const monthNames='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' ')
+ const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
+ function key(v){
+  if(typeof v!=='string')return v
+  const [name,year]=v.toLowerCase().split(' '),i=monthNames.indexOf(name)
+  if(i>=0)return Number(year||0)*12+i
+  return v.replace(/^(\d\d)\.(\d\d)\.(\d{4})/,'$3-$2-$1')
+ }
+ function compare(x,y,d=1){
+  const blank=v=>v==null||v===''||v==='—'
+  if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
+  const a=key(x),b=key(y)
+  return d*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(a,b))
+ }
+ function choose(title,source,read,state,i,refresh,setSort){
+  const dialog=el('Picker'),list=el('Options'),search=el('Search')
+  const picked=new Set(state.filters.get(i)||[])
+  const options=[...new Set(source.map(r=>read(r,i)))].sort((a,b)=>compare(a,b))
+  let found=[],offset=0
+  const count=()=>el('Apply').textContent='Применить ('+picked.size+')'
+  function more(){
+   const last=Math.min(offset+120,found.length),fragment=document.createDocumentFragment()
+   while(offset<last){
+    const value=found[offset++],label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox';box.checked=picked.has(value)
+    box.onchange=()=>{if(box.checked)picked.add(value);else picked.delete(value);count()}
+    label.append(box,value);fragment.append(label)
+   }
+   list.append(fragment)
+  }
+  function show(){
+   const q=search.value.trim().toLowerCase().replace(/\s/g,'')
+   found=options.filter(v=>v.toLowerCase().replace(/\s/g,'').includes(q))
+   offset=0;list.replaceChildren();list.scrollTop=0;more();count()
+   if(!found.length)list.textContent='Нет совпадений'
+  }
+  el('Title').textContent=title
+  list.onscroll=()=>{if(list.scrollTop+list.clientHeight>=list.scrollHeight-60)more()}
+  search.value='';search.oninput=show
+  el('All').onclick=()=>{found.forEach(v=>picked.add(v));show()}
+  el('None').onclick=()=>{picked.clear();show()}
+  el('Cancel').onclick=()=>dialog.close()
+  el('Reset').onclick=()=>{state.filters.delete(i);dialog.close();refresh()}
+  el('Apply').onclick=()=>{if(picked.size)state.filters.set(i,picked);else state.filters.delete(i);dialog.close();refresh()}
+  el('Up').onclick=()=>{dialog.close();setSort(i,1)}
+  el('Down').onclick=()=>{dialog.close();setSort(i,-1)}
+  show();dialog.showModal();search.focus()
+ }
+ function table(scope,source,cell,refresh){
+  if(!states.has(scope))states.set(scope,{filters:new Map(),sort:-1,dir:1})
+  const state=states.get(scope)
+  const read=(r,i)=>{const v=cell(r,i);return v==null||v===''?'—':String(v)}
+  const active=state.filters.size>0
+  const rows=active?source.filter(r=>{
+   for(const [i,set] of state.filters)if(!set.has(read(r,i)))return false
+   return true
+  }):source.slice()
+  function mount(head,headers,setSort,selector='th'){
+   const wrap=head.closest('.scroll')
+   let clear=wrap.previousElementSibling
+   if(!clear?.classList.contains('gridClear')){
+    clear=document.createElement('button');clear.className='gridClear';wrap.before(clear)
+   }
+   clear.hidden=!active
+   clear.textContent='Сбросить фильтры таблицы · '+rows.length+' из '+source.length
+   clear.onclick=()=>{state.filters.clear();refresh()}
+   head.querySelectorAll('.gridPick').forEach(b=>b.remove())
+   head.querySelectorAll(selector).forEach((node,i)=>{
+    const th=node.closest('th'),btn=document.createElement('button'),set=state.filters.get(i)
+    btn.type='button';btn.className='gridPick'+(set?' on':'')
+    btn.title='Фильтр и сортировка — '+headers[i];btn.setAttribute('aria-label',btn.title)
+    btn.textContent=set?'▾ '+set.size:'▾'
+    btn.onclick=e=>{e.stopPropagation();choose(headers[i],source,read,state,i,refresh,setSort)}
+    th.append(btn)
+   })
+  }
+  function plain(head,headers,raw=cell){
+   const sort=(i,d)=>{state.sort=i;state.dir=d;refresh()}
+   head.querySelectorAll('th').forEach((th,i)=>{
+    th.textContent=headers[i]+(i===state.sort?(state.dir===1?' ↑':' ↓'):' ↕')
+    th.style.cursor='pointer'
+    th.onclick=()=>sort(i,i===state.sort?-state.dir:1)
+   })
+   if(state.sort>=0)rows.sort((a,b)=>compare(raw(a,state.sort),raw(b,state.sort),state.dir))
+   mount(head,headers,sort)
+  }
+  return {rows,mount,plain,active}
+ }
+ return {table,compare,clearTable:scope=>states.delete(scope),reset:()=>states.clear()}
+})()
+</script>
+<style>.demoMark{background:#e3f3ff;color:#153b66;border:1px solid #abd2fb;border-radius:12px;padding:10px 15px;margin:0 0 14px;font:14px/1.5 "Segoe UI",sans-serif}.demoMark span{display:block;font-weight:700;color:#1252a0;font-size:16px}
+#admin form,#admin input,#admin select,#admin button:not(.gridPick),#admin label,#adminLink,a[href$="#admin"]{display:none!important}
+</style><aside><div>Товарная матрица</div><label hidden style="display:block;margin:16px 0;min-width:0">Компания
+<select id="companyPicker" autocomplete="off" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;font:600 15px Segoe UI,sans-serif;color:#173b61;background:white;padding:8px;border-radius:8px"><option value="main" selected>ООО «Пример»</option></select></label>
+<script>
+function companyFile(name){
+ return currentCompany.textContent.replace(/[\\/:*?"<>|]/g,'_')+' — '+name
+}
+function companyBase(key){return key==='main'?'/':'/c/'+key+'/'}
+const companyPicker=document.getElementById('companyPicker')
+const currentCompany=companyPicker.querySelector('option[selected]')
+function restoreCompany(){
+ companyPicker.value=currentCompany.value
+ companyPicker.title=currentCompany.textContent
+}
+window.addEventListener('pageshow',restoreCompany)
+companyPicker.onchange=()=>{
+ const key=companyPicker.value
+ restoreCompany()
+ location.assign(companyBase(key)+location.pathname.split('/').pop()+location.hash)
+}
+</script><p>РАЗДЕЛЫ</p><a href="./index.html">Навигатор отчётов</a><a href="./index.html#movement">Движение товаров</a><a href="./index.html#inventory">Анализ запасов</a><a href="./sales.html#rub">Закуп и продажи</a><a href="./sales.html#dashboard">Анализ продаж</a><a href="./sales.html#revenue">Факторный анализ</a><a href="./sales.html#managers">Менеджеры</a><a href="./index.html#buyers">Покупатели</a><a href="./checks.html">Контроль данных</a><a href="./index.html#admin" id="adminLink">История данных</a><label>Цветовая тема<select id="palette"><option value="apple">Синяя</option><option value="google">Индиго</option></select></label><footer>Демо · только просмотр</footer></aside>
+<main><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div><header><div><h1>Анализ продаж</h1><div class="sub">Показатели 2026 года в сравнении с 2025 годом · ₽ с НДС</div></div><div class="line" id="excelTools" hidden><button class="primary" id="export" disabled>Продажи в Excel</button><button id="salesAll" disabled>Все таблицы раздела в Excel</button></div></header><details class="guide" id="salesGuide"><summary>Как читать отчёт</summary><p></p></details>
+<div id="err" role="alert"></div>
+<div class="filters"><div id="periodBox">Период
+<details id="monthPicker"><summary aria-label="Выбрать месяцы сравнения"><span id="period">Все общие месяцы</span></summary>
+<div id="monthPanel"><div class="line"><button id="allMonths">Все общие месяцы</button><button id="clearMonths">Снять все</button></div>
+<input id="monthSearch" type="search" aria-label="Поиск месяца" placeholder="Введите название месяца…" autocomplete="off"><div id="monthGrid"></div>
+<div class="line"><span id="monthCount" role="status"></span><button class="primary" id="applyMonths">Применить</button></div></div>
+</details></div><label>Группа<select id="group"></select></label><label>Бренд<select id="brand"></select></label><label>Подразделение / склад<select id="warehouse"></select></label><label id="managerLabel" hidden>Менеджер<select id="manager"></select></label><label>Поиск<input id="search" type="search" placeholder="Товар или артикул" aria-label="Поиск товара"></label><button id="reset">Сбросить</button></div>
+<div id="periodNote" role="status" hidden></div><div id="dashboard" hidden><div id="kpis">Загружаем продажи…</div>
+<div class="two"><div class="box"><div class="line"><h2 id="moneyTitle">Выручка</h2><select id="metric" aria-label="Показатель графика"><option value="0">Выручка</option><option value="2">Валовая прибыль</option><option value="3">Средняя цена</option><option value="4">Маржа</option></select></div>
+<div class="line" style="margin-top:12px"><small id="unit"></small><small><span data-key="0"><i class="key" style="background:var(--past)"></i>2025</span><span data-key="1"><i class="key" style="background:var(--accent)"></i>2026</span></small></div>
+<div id="chart"></div></div>
+<div class="box"><div class="line"><h2>Продажи в штуках</h2></div>
+<div class="line" style="margin-top:12px"><small id="qtyUnit">шт.</small><small><span data-key="0"><i class="key" style="background:var(--past)"></i>2025</span><span data-key="1"><i class="key" style="background:var(--accent)"></i>2026</span></small></div>
+<div id="qtyChart"></div></div></div>
+<p style="margin:0 0 14px"><small>Нажмите на месяц для детализации. Повторное нажатие вернёт все месяцы. Прочерк означает отсутствие выгрузки.</small></p>
+<section class="box" id="inventory">
+<div class="line"><h2>Динамика запасов</h2><label>Склад <select id="stockWarehouse" disabled><option value="">Все склады</option></select></label></div>
+<div class="line" style="margin-top:10px"><small>Остаток на конец месяца, шт.</small><small><span data-key="0"><i class="key" style="background:var(--past)"></i>2025</span><span data-key="1"><i class="key" style="background:var(--accent)"></i>2026</span></small></div>
+<p id="stockSource" class="sub">Источник — складское движение. На общих складах могут быть запасы других организаций.</p><div id="stockChart" role="group" aria-label="Остатки на конец месяца">Загружаем остатки…</div>
+<small id="stockInfo">Учитываются период, бренд, поиск по товару и выбранный здесь склад. Группа, подразделение и менеджер на остатки не влияют. Прочерк означает отсутствие выгрузки.</small>
+</section>
+<section class="box" id="prices">
+<div class="line"><h2>Цены реализации по артикулам</h2><button id="priceExcel" disabled>Скачать Excel</button></div>
+<small>Низкая цена — повод проверить скидку. Выгрузка содержит итоговые строки за месяц, поэтому точную цену сделки и размер скидки по ней определить нельзя.</small>
+<div class="line"><div class="line">
+<label>Год <select id="priceYear"><option>2026</option><option>2025</option></select></label>
+<label>Ниже средней на <input type="number" id="priceLimit" min="0" max="100" step="0.1" value="15"> % и более</label>
+<label><input type="checkbox" id="priceOnly"> Только для проверки</label></div>
+<strong id="priceCount" role="status"></strong></div>
+<small id="priceNote"></small>
+<div class="scroll"><table><thead id="priceHead"></thead><tbody id="priceRows"></tbody></table></div>
+<div class="line" id="priceFoot"><span>Нажмите на артикул, чтобы увидеть цены по менеджерам и месяцам.</span><div class="line"><button id="pricePrev">Назад</button><span id="pricePage"></span><button id="priceNext">Далее</button></div></div>
+<details class="guide"><summary>Как найти необычно низкую цену</summary>
+<p>Для одного артикула и бренда делим выручку всех менеджеров на проданные штуки. Берём только строки с положительными суммой и количеством. Так же считаем цену в каждой строке и ищем самую низкую. Фильтр менеджера влияет только на поиск минимума.</p>
+<p>Если средняя цена 1 000 ₽, а самая низкая 800 ₽, разница составляет 20% от средней. Проверьте размер партии и дату продажи, прежде чем делать вывод о скидке.</p>
+</details></section>
+</div>
+<details class="box" id="managers" open hidden>
+<summary>Продажи по менеджерам</summary>
+<div class="line"><div class="sub" id="managerNote"></div><button id="managerExcel" disabled>Скачать Excel</button></div>
+<div class="scroll"><table><thead id="managerHead"></thead><tbody id="managerRows"></tbody></table></div>
+<div class="sub">Для сортировки нажмите на заголовок. Для просмотра суммы за месяц наведите курсор на линию.</div>
+</details>
+<details class="box" id="agePanel" open hidden>
+<summary>Продажи товаров без закупок по менеджерам</summary>
+<div class="line"><label>Дней без закупок, от <input type="number" min="1" step="1" required value="90" id="ageDays"></label><span class="sub" id="ageStatus" role="status"></span><button id="ageExcel">Скачать Excel</button></div>
+<details class="guide"><summary>Как считаем количество, долю и выручку</summary>
+<p>Считаем дни от последней закупки в компании до начала месяца продажи. Если в этом месяце товар пополняли или дата неизвестна, в число давно купленных он не входит. Точную партию определить нельзя.</p>
+<p>Выручка — сумма продаж тех же товаров с учётом возвратов в этих строках. Из 100 проданных шин 20 подходят под выбранный срок. Их доля — 20%. В расчёт берём строки ассортимента с положительным итогом за месяц после возвратов. В сводке выше учтены также отдельные возвраты.</p></details>
+<p class="sub">Нажмите на количество или выручку, чтобы увидеть товары за выбранный год.</p><div class="scroll"><table><thead id="ageHead"></thead><tbody id="ageRows"></tbody></table></div></details>
+<details class="box" open hidden id="mixPanel"><summary>Ассортимент менеджеров и даты закупок</summary>
+<div class="line"><strong id="drillTitle" hidden></strong><button id="drillClear" hidden>Вернуться ко всему ассортименту</button><label id="mixLabel">Когда закупали товар <select id="mixAge"><option value="">Все позиции</option><option value="old">90 дней и дольше до месяца продажи</option><option value="recent">Менее 90 дней до месяца продажи</option><option value="same">В месяце продажи</option><option value="missing">Нет данных о закупке</option><option value="returns">Возвраты и корректировки</option></select></label>
+<button id="mixExcel">Скачать Excel</button></div>
+<details class="guide"><summary>Как узнать, кто продаёт давно купленный товар</summary>
+<p>Выберите менеджера и срок от 90 дней. Для каждого товара ищем последнее поступление в компанию до конца месяца продажи, включая передачи внутри холдинга. Сверяем бренд, артикул и название по всем складам.</p>
+<p>Дни считаем до начала месяца продажи. Если товар пополняли в этом месяце, порядок событий неизвестен. Точную партию определить нельзя. Если дату не нашли, товар мог остаться с начала учёта. В строках вычтены возвраты. Строки с нулевым или отрицательным количеством идут отдельно.</p></details>
+<div class="line"><span id="mixStats"></span><div><button id="mixPrev">Назад</button> <span id="mixPage"></span> <button id="mixNext">Далее</button></div></div>
+<div class="scroll"><table><thead id="mixHead"></thead><tbody id="mixRows"></tbody></table></div></details>
+
+<div id="revenue" hidden>
+<div class="box"><div class="line"><h2 id="rankTitle">Выручка по группам</h2><div class="line"><label>Группировка <select id="rankBy"><option value="group">По группам</option><option value="brand">По брендам</option><option value="warehouse">По подразделениям</option></select></label><label>Сортировка <select id="rankSort"><option value="loss">Сначала падение, ₽</option><option value="gain">Сначала рост, ₽</option><option value="size">По величине изменения, ₽</option><option value="sales">По выручке 2026, ₽</option></select></label><button id="rankExcel" disabled>Скачать Excel</button></div></div><small id="rankHint"></small><div id="ranking"></div></div>
+<section class="box" id="factorPanel">
+<div class="line"><h2 id="factorHeading">Факторный анализ</h2><div class="line"><label>Группировка <select id="factorBy" aria-label="Группировка факторного анализа"></select></label><button id="factorExcel" disabled>Скачать Excel</button></div></div>
+<p id="factorPeriod" class="sub"></p>
+<div class="scroll"><table><thead id="factorHead"></thead><tbody id="factorRows"></tbody></table></div>
+<h3>Что изменилось</h3><div id="conclusion"></div>
+<details id="method" class="guide"><summary>Пример расчёта и особые случаи</summary>
+<p>Было 10 шин по 100 ₽, стало 12 по 110 ₽. Две дополнительные шины по старой цене дали 200 ₽. Ещё 10 ₽ на каждой из 12 шин дали 120 ₽. Всего выручка выросла на 320 ₽.</p>
+<p>Средняя цена меняется и из-за выбора моделей. При другой группировке вклад цены и количества может измениться. Начало и прекращение продаж относим к количеству. Случаи, когда возвратов больше, чем продаж, или есть выручка без проданных штук, показываем отдельно.</p>
+</details></section></div>
+<dialog id="pickValues"><b id="pickTitle"></b><br>
+<button id="asc">По возрастанию ↑</button><button id="desc">По убыванию ↓</button>
+<input type="search" id="pickSearch" placeholder="Поиск в столбце">
+<button id="pickAll">Выбрать найденные</button><button id="pickNone">Снять выбор</button>
+<div id="pickList"></div><button id="pickApply" class="active">Применить</button><button id="pickReset">Сбросить</button><button id="pickClose">Отмена</button></dialog>
+<details class="box" id="buyPanel" hidden open><summary>Закупки</summary>
+<div class="line"><button id="clearBuyCols" hidden>Сбросить фильтры закупок</button><div class="line">
+<label>Склад закупки <select id="buyWh"><option value="">Все склады</option></select></label>
+<select id="buyBy" aria-label="Группировка закупок"><option value="month">По месяцам</option><option value="group">По группам</option><option value="brand">По брендам</option><option value="warehouse">По складам</option><option value="item">По товарам</option></select>
+<button id="buyExcel" disabled>Закупки в Excel</button></div></div>
+<div id="buyInfo" class="sub" role="status">Загружаем закупки…</div>
+<div class="scroll"><table><thead id="buyHead"></thead><tbody id="buyBody"></tbody></table></div>
+<div class="sub">К общей сумме поступлений прибавляем возвраты и корректировки с указанным знаком. Отрицательные значения уменьшают чистые закупки. Передачи внутри группы учтены один раз. Фильтры менеджера и подразделения продаж действуют только на продажи. <a href="./checks.html#purchases">Проверить расхождения</a></div>
+</details>
+<details class="box" id="tablePanel" hidden open><summary>Сравнение продаж</summary><div class="line"><button id="clearSaleCols" hidden>Сбросить фильтры продаж</button><div class="line"><select id="view" aria-label="Разрез"><option>По группам</option><option>По месяцам</option><option>По брендам</option><option>По подразделениям / складам</option><option>По товарам</option><option>По менеджерам</option></select></div></div>
+<div class="sub">Средняя цена = выручка / количество. Изменение = 2026 − 2025. Возвраты учтены со знаком минус.</div><div class="sub" id="caption"></div><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></details>
+<div id="quality"></div><small>Источник — «Валовая прибыль по клиентам». Продажи внутри холдинга исключены. На графиках и карточках суммы округлены.</small>
+</main>
+<script>
+const paletteChoice=document.getElementById('palette')
+function applyPalette(){
+ document.documentElement.dataset.palette=paletteChoice.value
+ try{localStorage.setItem('bm-palette',paletteChoice.value)}catch{}
+}
+try{if(localStorage.getItem('bm-palette')==='google')paletteChoice.value='google'}catch{}
+applyPalette()
+paletteChoice.onchange=applyPalette
+
+const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const names=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+const titles=['Выручка, ₽','Продано, шт.','Валовая прибыль, ₽','Средняя цена, ₽','Маржа, %','Себестоимость, ₽','Выручка без себест., ₽']
+let raw,years,common,periodName,report,sort=2,dir=-1
+let selectedMonths=[]
+function monthRange(ms){
+ if(!ms.length)return 'Нет общих месяцев'
+ if(ms.length===12)return 'Весь год'
+ if(ms.length>1&&ms.at(-1)-ms[0]===ms.length-1)return names[ms[0]-1]+' – '+names[ms.at(-1)-1].toLowerCase()
+ return ms.map(m=>names[m-1]).join(', ')
+}
+function initMonths(){
+ const picker=$('monthPicker'),grid=$('monthGrid')
+ const checked=()=>Array.from(grid.querySelectorAll('input:checked'),el=>Number(el.value))
+ function count(){
+  const ms=checked()
+  $('monthCount').textContent='Выбрано месяцев — '+ms.length
+  $('applyMonths').disabled=!ms.length
+ }
+ function populate(ms){
+  grid.innerHTML=names.map((name,i)=>{
+   const m=i+1,[a,b]=years.map(set=>set.has(m))
+   const hasBuy=location.hash.split('/')[0]==='#rub'&&purchases?.periods.some(d=>Number(d.slice(5))===m)
+   const note=a&&b?'':a?'Только 2025':b?'Только 2026':hasBuy?'Есть закупки':'Нет данных'
+   return '<label><input type="checkbox" value="'+m+'"'+(ms.includes(m)?' checked':'')+(!a&&!b&&!hasBuy?' disabled':'')+'><span>'+name+(note?'<small>'+note+'</small>':'')+'</span></label>'
+  }).join('')
+  count()
+ }
+ const search=$('monthSearch')
+ search.oninput=()=>{
+  const q=search.value.trim().toLowerCase()
+  Array.from(grid.children).forEach((label,i)=>label.hidden=!names[i].toLowerCase().startsWith(q))
+ }
+ search.onkeydown=e=>{
+  if(e.key==='Enter'){
+   e.preventDefault()
+   const box=grid.querySelector('label:not([hidden]) input:not(:disabled)')
+   if(box){box.click();search.select()}
+  }
+ }
+ picker.ontoggle=()=>{
+  if(!picker.open||!years)return
+  search.value=''
+  populate(selectedMonths.length?selectedMonths:common)
+  search.focus({preventScroll:true})
+ }
+ grid.onchange=count
+ $('clearMonths').onclick=()=>{search.value='';populate([]);search.focus()}
+ $('allMonths').onclick=()=>{selectedMonths=[];picker.open=false;render()}
+ $('applyMonths').onclick=()=>{selectedMonths=checked();picker.open=false;render()}
+ document.addEventListener('click',e=>{if(!picker.contains(e.target))picker.open=false})
+ picker.addEventListener('keydown',e=>{if(e.key==='Escape'){picker.open=false;picker.querySelector('summary').focus()}})
+}
+const nf=[0,1,2].map(n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:n}))
+const fmt=(n,d=0)=>n==null?'—':nf[d].format(n)
+const sign=n=>n==null?'':n>0?'pos':n<0?'neg':''
+const delta=(a,b,pp=false)=>a==null||b==null||(!pp&&!a)?null:pp?b-a:100*(b-a)/Math.abs(a)
+const signed=(n,pp=false)=>n==null?'—':(n>=0.05?'+':'')+fmt(Math.abs(n)<0.05?0:n,1)+(pp?' п. п.':'%')
+const pack=()=>[0,0,0,0,0]
+function add(p,r){
+ p[0]+=r[8];p[1]+=r[7];p[2]+=r[9]??0
+ if(r[9]==null&&r[8]){p[3]+=r[8];p[4]++}
+}
+function metrics([r,q,c,u]){
+ return [r/100,q,(r-c)/100,q?r/100/q:null,r?100*(r-c)/r:null,c/100,u/100]
+}
+function pretty(v,i){
+ if(v==null)return '—'
+ if(i===1)return fmt(v)
+ if(i===4)return fmt(v,1)+'%'
+ if(Math.abs(v)>=1e6)return fmt(v/1e6,2)+' млн ₽'
+ return fmt(v)+' ₽'
+}
+function chart(series,k,target,unit){
+ const visible=names.map((_,i)=>i).filter(i=>!selectedMonths.length||selectedMonths.includes(i+1)&&(selectedMonths.length===1||common.includes(i+1)))
+ series=visible.map(i=>series[i])
+ const values=series.flat().filter(v=>v!=null)
+ const factor=[1e6,1,1e6,1,1][k]
+ $(unit).textContent=['млн ₽','шт.','млн ₽','₽','%'][k]
+ const top=Math.max(0,...values)||1,base=Math.min(0,...values),y=v=>18+148*(top-v)/(top-base)
+ let svg='<svg viewBox="0 0 720 202" role="img" aria-label="'+titles[k]+' по месяцам" >'
+ for(let j=0;j<=4;j++){
+  const v=base+j*(top-base)/4
+  svg+='<path d="M68 '+y(v)+' H716" stroke="var(--line)"/><text x="62" y="'+(y(v)+4)+'" text-anchor="end" fill="var(--muted)">'+fmt(v/factor,k===1?0:2)+'</text>'
+ }
+ series.forEach((pair,index)=>{
+  const m=visible[index]
+  let x=68+(index+.5)*648/visible.length
+  svg+='<g data-month="'+(m+1)+'" style="cursor:pointer"><title>'+names[m]+' · 2025 — '+pretty(pair[0],k)+' · 2026 — '+pretty(pair[1],k)+'</title><rect x="'+(x-26)+'" width="53" height="196" fill="'+(selectedMonths.length===1?'var(--tint)':'transparent')+'"/>'
+  pair.forEach((v,i)=>{
+   const left=x-19+20*i
+   svg+=v==null?'<text x="'+left+'" y="'+(y(0)-4)+'" fill="#93a29d">—</text>':'<rect data-series="'+i+'" rx="3" x="'+left+'" y="'+Math.min(y(0),y(v))+'" width="17" height="'+Math.abs(y(v)-y(0))+'" fill="'+(i?'var(--accent)':'var(--past)')+'"/>'
+  })
+  svg+='<text x="'+x+'" y="189" fill="var(--muted)" text-anchor="middle">'+names[m].slice(0,3)+'</text></g>'
+ })
+ $(target).innerHTML=svg+'</svg>'
+ $(target).querySelectorAll('[data-month]').forEach(el=>el.onclick=()=>{selectedMonths=selectedMonths.length===1?[]:[Number(el.dataset.month)];render()})
+}
+const pair=()=>[pack(),pack()]
+// Keep each row of KPI values at one common size, including long filtered amounts.
+function fitKpis(){
+ const panel=$('kpis')
+ if(!panel.clientWidth)return
+ for(const selector of ['article b','article small']){
+  const cells=[...panel.querySelectorAll(selector)]
+  if(!cells.length)continue
+  for(const cell of cells)cell.style.fontSize=''
+  const size=parseFloat(getComputedStyle(cells[0]).fontSize)
+  const ratio=Math.min(1,...cells.map(cell=>cell.parentElement.clientWidth>24?
+    (cell.parentElement.clientWidth-24)/Math.max(cell.scrollWidth,1):1))
+  if(ratio<1)for(const cell of cells)cell.style.fontSize=Math.floor(size*ratio*10)/10+'px'
+ }
+}
+new ResizeObserver(fitKpis).observe($('kpis'))
+window.addEventListener('resize',fitKpis)
+function revenueFactors([[r0,q0],[r1,q1]],comparable){
+ if(!comparable)return [null,null,null,'Нет сопоставимого периода']
+ const diff=r1-r0
+ if(q0<0||q1<0||(!q0&&r0)||(!q1&&r1))
+  return [null,null,diff,'Возвраты или выручка при нулевом количестве']
+ if(!q0||!q1)return [diff,0,0,q1?'Начало продаж':q0?'Прекращение продаж':'']
+ // Round the intermediate revenue at the base price once, in kopecks.
+ const intermediate=Math.round(q1*r0/q0)
+ return [intermediate-r0,r1-intermediate,0,'']
+}
+function rub(cents){
+ if(cents==null)return '—'
+ const value=Math.sign(cents)*Math.round(Math.abs(cents)/100)||0
+ return (value>0?'+':'')+fmt(value)+' ₽'
+}
+let rankReport,factorReport,factorSort=-1,factorDir=1
+function sortFactors(rows,column,direction){
+ if(column<0)return
+ rows.sort((a,b)=>{
+  const x=a[column],y=b[column]
+  if(x==null||y==null)return Number(x==null)-Number(y==null)
+  return direction*(column===0?x.localeCompare(y,'ru',{numeric:true}):x-y)||a[0].localeCompare(b[0],'ru')
+ })
+}
+function showFactors(ranks,factors,total,parts,heading,field,range,filters){
+ const missing=total==null
+ const other=factors.some(f=>f[0]==null&&f[2]!=null)
+ const headers=[field,'Как изменилась выручка, ₽','Из-за количества проданных шин, ₽','Из-за средней цены шины, ₽']
+ if(other)headers.push('Не удалось разделить, ₽')
+ const title='Факторный анализ '+heading
+ $('factorHeading').textContent=title
+ $('factorPeriod').textContent=range+' · 2026 год по сравнению с 2025 годом. Плюс означает рост выручки, минус — снижение.'
+ if(factorSort>=headers.length)factorSort=-1
+ $('factorHead').innerHTML='<tr>'+headers.map((h,i)=>{
+  const selected=i===factorSort
+  return '<th scope="col" aria-sort="'+(selected?(factorDir>0?'ascending':'descending'):'none')+'"><button data-sort="'+i+'" title="Нажмите для сортировки">'+h+(selected?(factorDir>0?' ↑':' ↓'):' ↕')+'</button></th>'
+ }).join('')+'</tr>'
+ const source=ranks.map((r,i)=>[r[0],r[3]==null?null:Math.round(r[3]*100),...factors[i]])
+ const factorGrid=gridFilters.table('factor:'+field+':'+headers.length,source,(r,i)=>i?rub(r[i]):r[0],render)
+ factorGrid.mount($('factorHead'),headers,(i,d)=>{factorSort=i;factorDir=d;render()})
+ const rows=factorGrid.rows
+ if(factorGrid.active){
+  const selected=new Set(rows)
+  ranks=ranks.filter((r,i)=>selected.has(source[i]))
+  factors=factors.filter((r,i)=>selected.has(source[i]))
+  if(!missing){
+   parts=[0,1,2].map(i=>factors.reduce((v,r)=>v+(r[i]??0),0))
+   total=parts.reduce((a,b)=>a+b,0)
+  }
+  filters.push('По отбору в таблице — '+rows.length+' из '+source.length)
+ }
+ sortFactors(rows,factorSort,factorDir)
+ if(factorSort>=0)filters[1]=headers[factorSort]+(factorDir>0?' ↑':' ↓')
+ if(rows.length)rows.unshift([factorGrid.active?'Итого по отбору':'Итого',total,...parts,''])
+ $('factorRows').innerHTML=rows.map(([name,d,q,p,x,note])=>'<tr><td>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</td>'+
+  [d,q,p,...(other?[x]:[])].map(v=>'<td class="'+sign(v)+'" title="'+(v==null?'Нет оценки':fmt(v/100,2)+' ₽')+'">'+rub(v)+'</td>').join('')+'</tr>').join('')
+ const amount=v=>fmt(Math.abs(v)/100)+' ₽'
+ const explain=(label,v)=>label+(v===0?' выручка не изменилась.':(v>0?' выручка выросла на ':' выручка снизилась на ')+amount(v)+'.')
+ const notes=[]
+ if(!ranks.length)notes.push('По выбранным фильтрам нет данных.')
+ else if(missing)notes.push('Для сравнения нужны выгрузки за этот период в обоих годах.')
+ else{
+  notes.push(total===0?'Выручка не изменилась.':'Выручка '+(total>0?'выросла':'снизилась')+' на '+amount(total)+'.')
+  if(factors.some(f=>f[0]!=null))notes.push(explain('Из-за изменения количества проданных шин',parts[0])+' '+explain('Из-за изменения средней цены',parts[1]))
+  if(other)notes.push('Для части строк нельзя отделить влияние цены от количества. Общее изменение по ним — '+rub(parts[2])+'.')
+  const biggest=ranks.reduce((a,b)=>Math.abs(b[3])>Math.abs(a[3])?b:a)
+  if(ranks.length>1&&biggest[3])notes.push('Сильнее всего изменилась выручка по строке «'+biggest[0]+'». Она '+(biggest[3]>0?'выросла':'снизилась')+' на '+amount(Math.round(biggest[3]*100))+'.')
+ }
+ $('conclusion').textContent=notes.join(' ')
+ factorReport={title,filters:filters.join(' · '),details:'Изменение выручки = 2026 − 2025. Положительные суммы увеличивают выручку, отрицательные уменьшают.',headers:[...headers,'Примечание'],rows:rows.map(([n,d,q,p,x,note])=>[n,...[d,q,p,...(other?[x]:[])].map(v=>v==null?null:v/100),note])}
+ $('factorExcel').disabled=!ranks.length
+}
+let inventoryData,inventoryLoading=false
+function stockSeries(data,warehouse,brand,query){
+ const balances=new Map(data.months.map(([key])=>[key,0]))
+ for(const [key,w,b,article,product,,,,closing,category] of data.rows){
+  if(data.statement&&$('group').value&&category!==$('group').value)continue
+  if(!closing||(warehouse&&warehouse!==w)||(brand&&brand!==(b||'Не указано')))continue
+  if(query&&!(product+' '+article).toLowerCase().includes(query))continue
+  balances.set(key,balances.get(key)+closing)
+ }
+ return names.map((name,i)=>[2025,2026].map(year=>balances.get(year+'-'+String(i+1).padStart(2,'0'))??null))
+}
+async function drawInventory(){
+ if($('dashboard').hidden||inventoryLoading)return
+ const panel=$('stockChart'),selector=$('stockWarehouse')
+ if(!inventoryData){
+  inventoryLoading=true;loadingWheel.start()
+  try{
+   const res=await fetch('./inventory')
+   if(!res.ok)throw Error()
+   const data=await res.json()
+   const warehouses=[...new Set(data.rows.map(r=>r[1]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
+   selector.replaceChildren(new Option('Все склады',''),...warehouses.map(w=>new Option(w,w)))
+   selector.disabled=!warehouses.length
+   selector.onchange=drawInventory
+   if(data.statement)$('stockSource').textContent='Источник — ведомость товаров организации. Учитываются склад, группа, бренд и поиск по товару.'
+   inventoryData=data
+  }catch{
+   panel.innerHTML='Не удалось получить остатки. <button>Повторить</button>'
+   panel.querySelector('button').onclick=drawInventory
+   return
+  }finally{inventoryLoading=false;loadingWheel.done()}
+ }
+ if(!inventoryData.months.length){panel.textContent='Загрузите движение товара в разделе «История данных».';return}
+ const series=stockSeries(inventoryData,selector.value,$('brand').value,$('search').value.trim().toLowerCase())
+ const months=selectedMonths.length?selectedMonths:names.map((_,i)=>i+1)
+ const values=months.flatMap(m=>series[m-1]).filter(v=>v!=null)
+ const high=Math.max(0,...values),low=Math.min(0,...values)
+ const y=v=>24+148*(high-v)/(high-low||1),zero=y(0)
+ panel.innerHTML='<div class="months" style="--zero:'+zero+'px">'+months.map(m=>{
+  const bars=series[m-1].map((v,i)=>{
+   const end=y(v??0),label=v==null?'—':fmt(v)
+   const hint=names[m-1]+' '+(2025+i)+' · '+(v==null?'Нет выгрузки':label+' шт.')
+   return '<div class="column" data-series="'+i+'" title="'+hint+'" aria-label="'+hint+'"><i style="background:var(--'+(i?'accent':'past')+');top:'+Math.min(end,zero)+'px;height:'+Math.abs(end-zero)+'px"></i><span style="top:'+(end+(v<0?3:-21))+'px">'+label+'</span></div>'
+  }).join('')
+  return '<div class="month"><div class="bars">'+bars+'</div>'+names[m-1].slice(0,3)+'</div>'
+ }).join('')+'</div>'
+}
+let priceGrid,priceSort=4,priceDir=-1,pricePage=0,priceList=[],priceThreshold=15,priceContext=''
+const priceHeaders=['Артикул','Бренд','Средняя цена, ₽','Минимальная цена, ₽','Ниже средней, %','Разница за шт., ₽','Менеджер по минимуму','Месяц минимума','Шт. по минимуму','Строк для проверки']
+function priceGroups(rows,year,months,filters,query,threshold){
+ const [warehouse,brand,group,manager]=filters
+ const groups=new Map()
+ let skipped=0,noArticle=0
+ for(const r of rows){
+  const [y,m,w,b,g,a,n,q,v,,person]=r
+  if(y!==year||!months.includes(m)||(warehouse&&w!==warehouse)||(brand&&b!==brand)||(group&&g!==group)||(query&&!(n+' '+a).toLowerCase().includes(query)))continue
+  if(q<=0||v<=0){skipped++;continue}
+  if(!a){noArticle++;continue}
+  const key=JSON.stringify([b,a])
+  if(!groups.has(key))groups.set(key,{a,b,n,qty:0,revenue:0,count:0,lines:[]})
+  const item=groups.get(key)
+  item.qty+=q;item.revenue+=v;item.count++
+  if(!manager||manager===person)item.lines.push({person,m,w,q,v,price:v/q/100})
+ }
+ const list=[]
+ for(const item of groups.values()){
+  const lines=item.lines
+  if(!lines.length)continue
+  const avg=item.revenue/item.qty/100
+  lines.sort((a,b)=>a.price-b.price||a.m-b.m)
+  for(const line of lines){
+   line.pct=item.count>1?100*(1-line.price/avg):null
+   line.flag=line.pct!=null&&line.pct>0&&line.pct+1e-10>=threshold
+  }
+  const min=lines[0],ties=lines.filter(l=>Math.abs(l.price-min.price)<1e-8)
+  const managers=[...new Set(ties.map(l=>l.person))].join(', ')
+  const dates=[...new Set(ties.map(l=>names[l.m-1]))].join(', ')
+  const flagged=lines.filter(l=>l.flag).length
+  list.push({...item,flagged,cells:[item.a,item.b,avg,min.price,min.pct,item.count>1?avg-min.price:null,managers,dates,ties.reduce((v,l)=>v+l.q,0),flagged]})
+ }
+ return {list,skipped,noArticle}
+}
+function drawPrices(months,filters,query){
+ if($('dashboard').hidden)return
+ const year=Number($('priceYear').value)
+ const limit=$('priceLimit')
+ if(!limit.checkValidity()||limit.value===''){
+  $('priceCount').textContent='Введите порог от 0 до 100 % с шагом 0,1'
+  $('priceNote').textContent='';$('priceRows').replaceChildren();$('priceFoot').hidden=true;$('priceExcel').disabled=true
+  return
+ }
+ priceThreshold=Number(limit.value)
+ const {list,skipped,noArticle}=priceGroups(raw,year,months,filters,query,priceThreshold)
+ const only=$('priceOnly').checked
+ priceGrid=gridFilters.table('prices',only?list.filter(x=>x.flagged):list,(r,i)=>{
+  const v=r.cells[i]
+  if(!i)return v+' · '+r.n
+  return typeof v==='number'?fmt(v,i<6?2:0)+(i===4?' %':''):v
+ },render)
+ priceList=priceGrid.rows
+ priceContext=[monthRange(months)+' '+year,...filters.filter(Boolean),query,'Порог '+fmt(priceThreshold,1)+' %',only?'Только для проверки':'Все артикулы'].filter(Boolean).join(' · ')
+ $('priceCount').textContent='Для проверки — '+list.filter(x=>x.flagged).length+' из '+list.length
+ $('priceNote').textContent=monthRange(months)+' '+year+' · Средняя по всем менеджерам. Исключено строк без положительного количества или выручки — '+fmt(skipped)+', без артикула — '+fmt(noArticle)+'.'
+ pricePage=0
+ priceTable()
+}
+function priceTable(){
+ priceList.sort((a,b)=>{
+  const x=a.cells[priceSort],y=b.cells[priceSort]
+  if(x==null||y==null)return Number(x==null)-Number(y==null)
+  return gridFilters.compare(x,y,priceDir)||a.a.localeCompare(b.a,'ru')
+ })
+ $('priceHead').innerHTML='<tr>'+priceHeaders.map((h,i)=>'<th><button data-column="'+i+'">'+h+(priceSort===i?(priceDir===1?' ↑':' ↓'):' ↕')+'</button></th>').join('')+'</tr>'
+ priceGrid.mount($('priceHead'),priceHeaders,(i,d)=>{priceSort=i;priceDir=d;pricePage=0;priceTable()})
+ const start=pricePage*50
+ $('priceRows').innerHTML=priceList.slice(start,start+50).map(({cells,n,flagged},j)=>'<tr>'+cells.map((v,i)=>{
+  if(i===0)return '<td class="priceName"><button aria-expanded="false" data-price="'+(start+j)+'">'+esc(v)+'</button><br>'+esc(n)+'</td>'
+  const text=v==null?'—':typeof v==='number'?fmt(v,i<6?2:0)+(i===4?' %':''):esc(v)
+  return '<td class="'+(i===4&&flagged?'flag':i===6||i===7?'person':'')+'">'+text+'</td>'
+ }).join('')+'</tr>').join('')||'<tr><td colspan="10">'+($('priceOnly').checked?'Нет строк для проверки по текущим фильтрам.':'Нет продаж с артикулом за выбранный период. Проверьте год и фильтры.')+'</td></tr>'
+ $('priceExcel').disabled=!priceList.length
+ $('priceFoot').hidden=!priceList.length
+ $('pricePrev').disabled=!pricePage
+ $('priceNext').disabled=start+50>=priceList.length
+ $('pricePage').textContent=(pricePage+1)+' из '+Math.ceil(priceList.length/50)
+ $('prices').querySelector('.scroll').scrollTop=0
+}
+function priceSheets(){
+ const title='Цены реализации '+$('priceYear').value
+ const base={filters:priceContext,details:'Средняя по всем менеджерам взвешена по количеству. Цена строки = выручка / количество. Отклонение от средней не подтверждает скидку по сделке. Исключены неположительные продажи и строки без артикула.'}
+ return {title,sheets:[{...base,title,sheet:'Артикулы',headers:[...priceHeaders,'Товар','Строк в средней'],rows:priceList.map(x=>[...x.cells,x.n,x.count])},
+ {...base,title:title+' · строки выгрузки',sheet:'По менеджерам',headers:['Артикул','Бренд','Менеджер','Месяц','Подразделение','Шт.','Выручка, ₽','Цена строки, ₽','Средняя цена, ₽','Ниже средней, %','Проверить','Товар'],rows:priceList.flatMap(x=>x.lines.map(l=>[x.a,x.b,l.person,names[l.m-1],l.w,l.q,l.v/100,l.price,x.cells[2],l.pct,l.flag?'Да':'',x.n]))}]}
+}
+let managerSort=5,managerDir=-1,managerExport
+function managerData(months,allowed,filters,query){
+ const people=new Map(),items=new Map()
+ const blank=name=>({name,qty:[0,0],money:[0,0],series:months.map(()=>[0,0])})
+ const total=blank('Итого')
+ for(const r of raw){
+  const year=r[0]-2025,index=months.indexOf(r[1])
+  if(index<0||!allowed[year]||r[10]==='Без столбца менеджера')continue
+  if(filters.some((v,j)=>v&&v!==r[[2,3,4,10][j]])||(query&&!(r[6]+' '+r[5]).toLowerCase().includes(query)))continue
+  const month=r[0]+'-'+String(r[1]).padStart(2,'0')
+  const id=JSON.stringify([r[10],month,r[3],r[5],r[6],r[4]])
+  if(!items.has(id))items.set(id,[r[10],month,r[3],r[6],r[5],null,null,'',0,0,r[4]])
+  const item=items.get(id)
+  item[8]+=r[7];item[9]+=r[8]
+  if(!people.has(r[10]))people.set(r[10],blank(r[10]))
+  for(const row of [total,people.get(r[10])]){
+   row.qty[year]+=r[7]
+   row.money[year]+=r[8]
+   row.series[index][year]+=r[8]
+  }
+ }
+ function comparison(values,scale){
+  const [a,b]=values
+  return [allowed[0]?a/scale:null,allowed[1]?b/scale:null,allowed.every(Boolean)?(b-a)/scale:null]
+ }
+ const rows=Array.from(people.values())
+ for(const r of [total,...rows]){
+  r.cells=[r.name,...comparison(r.qty,1),...comparison(r.money,100)]
+  r.series=r.series.map(pair=>pair.map((v,i)=>allowed[i]?v/100:null))
+ }
+ return {total,rows,items}
+}
+function managerGraph(series,months){
+ const values=series.flat().filter(v=>v!=null)
+ const lo=Math.min(0,...values),hi=Math.max(0,...values)
+ const x=i=>series.length===1?110:9+i*202/(series.length-1)
+ const y=v=>hi===lo?24:42-36*(v-lo)/(hi-lo)
+ const labels=series.map((pair,i)=>names[months[i]-1]+' · '+pair.map((v,j)=>(2025+j)+' — '+(v==null?'нет данных':fmt(v,2)+' ₽')).join(' · '))
+ let svg='<svg viewBox="0 0 220 48" role="img" aria-label="'+labels.join('; ')+'"><path d="M4 '+y(0)+' H216" stroke="var(--line)"/>'
+ for(const year of [0,1]){
+  if(series[0][year]==null)continue
+  const points=series.map((pair,i)=>[x(i),y(pair[year])])
+  const color=year?'var(--accent)':'#0f907f'
+  svg+='<g data-series="'+year+'"><polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.3" '+(year?'':'stroke-dasharray="5 3"')+'/>'
+  for(const [a,b] of points)svg+='<circle cx="'+a+'" cy="'+b+'" r="'+(year?2.6:3.3)+'" fill="'+color+'"/>'
+  svg+='</g>'
+ }
+ labels.forEach((label,i)=>{
+  const start=i?(x(i-1)+x(i))/2:0,end=i===labels.length-1?220:(x(i)+x(i+1))/2
+  svg+='<rect x="'+start+'" width="'+(end-start)+'" height="48" fill="transparent"><title>'+label+'</title></rect>'
+ })
+ return svg+'</svg>'
+}
+let mixExport,mixIndex
+const mixHeaders=['Менеджер','Месяц продажи','Бренд','Товар','Артикул','Последняя закупка на конец месяца','Дней до начала месяца','Когда закупали','Продано, шт.','Выручка, ₽','Группа']
+function classifyItems(items){
+ const key=(b,a,n)=>JSON.stringify([b,a,n])
+ if(!mixIndex){
+  mixIndex=new Map()
+  for(const l of purchases?.lines||[]){
+   if(l.qty<=0||l.type==='return'||l.type==='adjust')continue
+   const m=String(l.doc).match(/ от (\d{2})\.(\d{2})\.(\d{4})/)
+   const d=m&&m[3]+'-'+m[2]+'-'+m[1]
+   const k=key(l.brand,l.article,l.item)
+   if(!mixIndex.has(k))mixIndex.set(k,new Map())
+   const dates=mixIndex.get(k)
+   if(!d||!d.startsWith(l.date))dates.set(l.date,null)
+   else if(!dates.has(l.date)||dates.get(l.date)&&dates.get(l.date)<d)dates.set(l.date,d)
+  }
+ }
+ const periods=new Set(purchases?.periods)
+ const labels=['Менее 90 дней','90–180 дней','181–365 дней','Более 365 дней']
+ for(const r of items.values()){
+
+  const dates=mixIndex.get(key(r[2],r[4],r[3]))
+  let status='missing'
+  r[7]='Нет данных о закупке'
+  if(dates){
+   for(let m=r[1];periods.has(m);m=m.endsWith('-01')?(Number(m.slice(0,4))-1)+'-12':m.slice(0,5)+String(Number(m.slice(5))-1).padStart(2,'0')){
+    if(!dates.has(m))continue
+    r[5]=dates.get(m)
+    if(!r[5])break
+    if(m===r[1]){status='same';r[7]='В месяце продажи'}
+    else{
+     const days=(Date.parse(r[1]+'-01')-Date.parse(r[5]))/86400000
+     r[6]=days;status=days>=90?'old':'recent'
+     r[7]=labels[days<90?0:days<=180?1:days<=365?2:3]
+    }
+    break
+   }
+  }
+  if(r[8]<=0){status='returns';r[7]='Возврат / корректировка'}
+  r[9]/=100
+  r.status=status
+ }
+}
+let ageExport,ageSort=4,ageDir=-1,ageContext,drill=null
+function drawAge(refresh=true){
+ if(!ageContext)return
+ const {items,people,allowed}=ageContext
+ const limit=$('ageDays').valueAsNumber
+ const valid=$('ageDays').validity.valid&&Number.isSafeInteger(limit)
+ $('ageExcel').disabled=true
+ $('agePanel').querySelector('.scroll').hidden=!valid
+ if(!valid){$('ageStatus').textContent='Введите целое число дней от 1';return}
+ const counts=new Map(people.map(r=>[r.name,[[0,0,0],[0,0,0]]]))
+ for(const r of items.values()){
+  if(r[8]<=0)continue
+  const pair=counts.get(r[0])[Number(r[1].slice(0,4))-2025]
+  pair[0]+=r[8]
+  if(r[6]!=null&&r[6]>=limit){pair[1]+=r[8];pair[2]+=Math.round(r[9]*100)}
+ }
+ const make=(name,pairs)=>[name,...pairs.flatMap(([sold,old,cents],y)=>[allowed[y]?old:null,allowed[y]&&sold?100*old/sold:null,allowed[y]?cents/100:null])]
+ const cell=(r,i)=>!i?r[0]:r[i]==null?'—':i%3===1?fmt(r[i],0):fmt(r[i],2)+(i%3===2?'%':'')
+ const grid=gridFilters.table('managerAge',Array.from(counts,([name,pairs])=>make(name,pairs)),cell,drawAge)
+ const rows=grid.rows
+ rows.sort((a,b)=>gridFilters.compare(a[ageSort],b[ageSort],ageDir)||a[0].localeCompare(b[0],'ru'))
+ const sums=[[0,0,0],[0,0,0]]
+ for(const row of rows)counts.get(row[0]).forEach((pair,y)=>pair.forEach((v,j)=>sums[y][j]+=v))
+ const result=[make(grid.active?'Итого по отбору':'Итого',sums),...rows]
+ const headers=['Менеджер','2025, шт.','Доля 2025, %','Выручка 2025, ₽','2026, шт.','Доля 2026, %','Выручка 2026, ₽']
+ const th=i=>'<th data-age="'+i+'" '+(i?'':'rowspan="2"')+'>'+(!i?'Менеджер':i%3===1?'Продано, шт.':i%3===2?'Доля, %':'Выручка, ₽')+(ageSort===i?(ageDir===1?' ↑':' ↓'):' ↕')+'</th>'
+ $('ageHead').innerHTML='<tr>'+th(0)+'<th colspan="3">2025</th><th colspan="3">2026</th></tr><tr>'+[1,2,3,4,5,6].map(th).join('')+'</tr>'
+ const sort=(i,d)=>{ageSort=i;ageDir=d;drawAge()}
+ $('ageHead').querySelectorAll('[data-age]').forEach((h,i)=>h.onclick=()=>sort(i,i===ageSort?-ageDir:i?-1:1))
+ grid.mount($('ageHead'),headers,sort,'[data-age]')
+ const visible=new Set(rows.map(r=>r[0]))
+ if(drill){
+  drill.people=drill.name===null?visible:new Set(visible.has(drill.name)?[drill.name]:[])
+  drill.limit=limit
+  if(refresh)drawMix(items,drill.people)
+ }
+ $('ageRows').innerHTML=rows.length?result.map((r,j)=>'<tr>'+r.map((v,i)=>{
+  const year=i<=3?2025:2026
+  const link=i&&i%3!==2&&r[year===2025?1:4]>0
+  const value=esc(cell(r,i))
+  return '<td>'+(link?'<button class="ageLink" data-row="'+j+'" data-year="'+year+'" title="Показать товары за '+year+' год">'+value+'</button>':value)+'</td>'
+ }).join('')+'</tr>').join(''):'<tr><td colspan="7">Нет данных по выбранным условиям</td></tr>'
+ $('ageRows').onclick=e=>{
+  const btn=e.target.closest('.ageLink')
+  if(!btn)return
+  const j=Number(btn.dataset.row),name=j?result[j][0]:null
+  drill={name,year:Number(btn.dataset.year),limit,people:j?new Set([name]):visible}
+  gridFilters.clearTable('ageItems')
+  drawMix(items,drill.people)
+  $('mixPanel').open=true
+  $('mixPanel').scrollIntoView({block:'start'})
+ }
+ $('ageStatus').textContent=periodName+' · Менеджеров — '+rows.length+' · Без закупок от '+limit+' дн.'
+ $('ageExcel').disabled=!rows.length
+ ageExport={title:'Продажи без закупок от '+limit+' дн.',headers,rows:result,filters:periodName,details:'Срок до начала месяца продажи. Доля от положительных продаж по товарам за месяц.'}
+}
+function drawMix(items,people){
+ $('mixLabel').hidden=!!drill
+ $('drillClear').hidden=$('drillTitle').hidden=!drill
+ $('drillTitle').textContent=drill?(drill.name??'Итого по менеджерам')+' · '+drill.year+' · Без закупок от '+drill.limit+' дн.':''
+ const source=[]
+ for(const r of items.values()){
+  if(drill){
+   if(drill.people.has(r[0])&&Number(r[1].slice(0,4))===drill.year&&r[8]>0&&r[6]>=drill.limit)source.push(r)
+  }else if(people.has(r[0])&&(!$('mixAge').value||$('mixAge').value===r.status))source.push(r)
+ }
+ source.sort((a,b)=>(b[6]??-1)-(a[6]??-1)||b[9]-a[9])
+ const cell=(r,i)=>r[i]==null?'—':i===1?names[Number(r[1].slice(5))-1]+' '+r[1].slice(0,4):i===5?r[i].split('-').reverse().join('.'):i===9?fmt(r[i],2):r[i]
+ const grid=gridFilters.table(drill?'ageItems':'managerItems',source,cell,render)
+ $('mixHead').innerHTML='<tr>'+'<th></th>'.repeat(mixHeaders.length)+'</tr>'
+ grid.plain($('mixHead'),mixHeaders,(r,i)=>r[i])
+ const rows=grid.rows
+ let qty=0,old=0,missing=0
+ for(const r of rows){qty+=r[8];if(r[8]>0){if(r[6]>=90)old+=r[8];if(!r[5])missing+=r[8]}}
+ $('mixStats').textContent=rows.length?'Продано с учётом возвратов — '+fmt(qty)+' шт. · Без пополнения 90+ дней — '+fmt(old)+' шт. · Нет даты закупки — '+fmt(missing)+' шт.':'Нет позиций по выбранным условиям'
+ if(rows.length){
+  const revenue=rows.reduce((sum,r)=>sum+Math.round(r[9]*100),0)/100
+  $('mixStats').textContent=(drill?fmt(qty)+' шт.':$('mixStats').textContent)+' · Выручка '+fmt(revenue,2)+' ₽'
+ }
+ let page=0
+ function show(){
+  const start=page*100
+  $('mixRows').innerHTML=rows.slice(start,start+100).map(r=>'<tr>'+r.map((_,i)=>'<td>'+esc(cell(r,i))+'</td>').join('')+'</tr>').join('')
+  $('mixPage').textContent=rows.length?(start+1)+'–'+Math.min(start+100,rows.length)+' из '+fmt(rows.length):'0'
+  $('mixPrev').disabled=!page;$('mixNext').disabled=start+100>=rows.length
+  $('mixRows').closest('.scroll').scrollTop=0
+ }
+ $('mixPrev').onclick=()=>{page--;show()}
+ $('mixNext').onclick=()=>{page++;show()}
+ show()
+ $('mixExcel').disabled=!rows.length
+ const title='Ассортимент менеджеров',sheets=[]
+ for(let i=0;i<rows.length;i+=100000)sheets.push({title,sheet:'Товары '+(sheets.length+1),filters:periodName+' · '+(drill?$('drillTitle').textContent:$('mixAge').selectedOptions[0].textContent),details:'Поступления по всей компании на конец месяца продажи. Дни до начала месяца. Конкретная партия неизвестна.',headers:mixHeaders,rows:rows.slice(i,i+100000).map(r=>r.map((v,j)=>v!=null&&(j===1||j===5)?cell(r,j):v))})
+ mixExport={title,sheets}
+}
+function drawManagers(months,allowed,filters,query){
+ const {total,rows:source,items}=managerData(months,allowed,filters,query)
+ classifyItems(items)
+ ageContext={items,people:source,allowed}
+ drawAge(false)
+ const display=(v,i)=>v==null?'—':fmt(v,i>=4?2:0)
+ const grid=gridFilters.table('managers',source,(r,i)=>i?display(r.cells[i],i):r.name,render)
+ const rows=grid.rows
+ if(grid.active){
+  const sumMoney=read=>rows.reduce((v,r)=>v+Math.round(read(r)*100),0)/100
+  total.name='Итого по отбору'
+  total.cells=total.cells.map((v,i)=>!i?total.name:v==null?null:sumMoney(r=>r.cells[i]))
+  total.series=total.series.map((pair,m)=>pair.map((v,j)=>v==null?null:sumMoney(r=>r.series[m][j])))
+ }
+ drawMix(items,new Set(rows.map(r=>r.name)))
+ const col=managerSort
+ rows.sort((a,b)=>{
+  const x=a.cells[col],y=b.cells[col]
+  return (x==null||y==null?Number(x==null)-Number(y==null):managerDir*(col===0?x.localeCompare(y,'ru'):x-y))||a.name.localeCompare(b.name,'ru')
+ })
+ const heading=(i,label,span='')=>'<th scope="col" '+span+' aria-sort="'+(col===i?(managerDir>0?'ascending':'descending'):'none')+'"><button data-manager-sort="'+i+'">'+label+(col===i?(managerDir>0?' ↑':' ↓'):' ↕')+'</button></th>'
+ $('managerHead').innerHTML='<tr>'+heading(0,'Менеджер','rowspan="2"')+'<th colspan="3">Продано, шт.</th><th colspan="3">Выручка, ₽</th><th rowspan="2">Выручка по месяцам<div class="legend"><span data-key="0"><i style="border-color:#0f907f;border-top-style:dashed"></i>2025</span><span data-key="1"><i style="border-color:var(--accent)"></i>2026</span></div></th></tr><tr>'+[1,4].map(i=>heading(i,'2025')+heading(i+1,'2026')+heading(i+2,'Изменение')).join('')+'</tr>'
+ grid.mount($('managerHead'),['Менеджер','Продано 2025, шт.','Продано 2026, шт.','Изменение, шт.','Выручка 2025, ₽','Выручка 2026, ₽','Изменение, ₽'],(i,d)=>{managerSort=i;managerDir=d;render()},'[data-manager-sort]')
+ $('managerNote').textContent=periodName+' · Менеджеров — '+rows.length+'. Учитываются только выгрузки с колонкой «Менеджер».'+(allowed.every(Boolean)?'':' Прочерк означает отсутствие выгрузки.')
+ const result=[total,...rows]
+ $('managerRows').innerHTML=rows.length?result.map(r=>'<tr>'+r.cells.map((v,i)=>{
+  const diff=i===3||i===6
+  return '<td class="'+(diff?sign(v):'')+'">'+(i===0?esc(v):v==null?'—':(diff&&v>0?'+':'')+display(v,i))+'</td>'
+ }).join('')+'<td>'+managerGraph(r.series,months)+'</td></tr>').join(''):'<tr><td colspan="8">Нет продаж по выбранным условиям. Проверьте период, фильтры и наличие выгрузок по менеджерам.</td></tr>'
+ $('managerExcel').disabled=!rows.length
+ const title='Продажи по менеджерам'
+ const info={title,filters:[periodName,...filters.filter(Boolean),query].filter(Boolean).join(' · '),details:'Продажи с НДС за вычетом возвратов.'}
+ managerExport={title,sheets:[
+  {...info,sheet:'Менеджеры',headers:['Менеджер','Продано 2025, шт.','Продано 2026, шт.','Изменение, шт.','Выручка 2025, ₽','Выручка 2026, ₽','Изменение, ₽'],rows:result.map(r=>r.cells)},
+  {...info,sheet:'Выручка по месяцам',headers:['Менеджер',...months.flatMap(m=>[names[m-1]+' 2025, ₽',names[m-1]+' 2026, ₽'])],rows:result.map(r=>[r.name,...r.series.flat()])}
+ ]}
+}
+let purchases=null,buySort=-1,buyDir=1,buyError=false
+const buyDims={month:'Месяц',group:'Группа',brand:'Бренд',warehouse:'Склад',item:'Товар'}
+function preparePurchases(data,sales){
+ const groups=new Map(),key=(b,a,n)=>JSON.stringify([b,a,n])
+ for(const r of sales){
+  const id=key(r[3],r[5],r[6])
+  if(!groups.has(id))groups.set(id,r[4])
+  else if(groups.get(id)!==r[4])groups.set(id,null)
+ }
+ const periods=data.rows.map(r=>r[0]).sort()
+ const lines=[]
+ for(const [date,type,w,b,a,n,doc,qty,cost,,category] of data.receipts.concat(data.adjustments||[])){
+  if(!['Внешняя','Внутригрупповая','return','adjust'].includes(type))continue
+  const brand=b||'Не указано'
+  lines.push({date,doc,type,warehouse:w,brand,article:a,item:n,group:category||groups.get(key(brand,a,n))||'Без однозначной группы',
+   qty,cents:Math.round(cost*100),external:type==='Внешняя'})
+ }
+ return {periods,lines,missing:data.missingAdjustments||periods}
+}
+const columnSelections=new Map()
+function columnValue(scope,i,row){
+ const v=row[i]
+ if(i===0&&(scope==='buy:item'||scope==='sale:4'))return [v,...row.slice(-3)].join(' · ')
+ if(typeof v!=='number')return String(v??'—')
+ if(scope.startsWith('buy:'))return fmt(v,i%2?2:0)
+ return fmt(Math.sign(v)*Math.round(Math.abs(v))||0)+([4,8,12].includes(i)?'%':'')
+}
+function picker(scope,i,title,rows){
+ const dlg=$('pickValues'),search=$('pickSearch'),list=$('pickList')
+ const choices=new Map(rows.map(r=>[columnValue(scope,i,r),columnValue(scope,i,r)]))
+ const keys=[...choices.keys()]
+ if(i===0&&(scope==='sale:1'||scope==='buy:month'))keys.sort((a,b)=>names.indexOf(a)-names.indexOf(b))
+ else if(typeof rows.find(r=>r[i]!=null)?.[i]==='number'){
+  const values=new Map(rows.map(r=>[columnValue(scope,i,r),r[i]]))
+  keys.sort((a,b)=>(values.get(a)??Infinity)-(values.get(b)??Infinity))
+ }else keys.sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
+ const id=scope+':'+i,picked=new Set(columnSelections.get(id)||[])
+ let visible=keys
+ function show(){
+  const term=search.value.trim().toLowerCase()
+  visible=keys.filter(k=>choices.get(k).toLowerCase().includes(term))
+  list.innerHTML=visible.map((k,j)=>'<label><input type="checkbox" data-j="'+j+'" '+(picked.has(k)?'checked':'')+'>'+esc(choices.get(k))+'</label>').join('')
+  $('pickApply').textContent='Применить ('+picked.size+')'
+ }
+ list.onchange=e=>{
+  const k=visible[Number(e.target.dataset.j)]
+  if(e.target.checked)picked.add(k);else picked.delete(k)
+  $('pickApply').textContent='Применить ('+picked.size+')'
+ }
+ $('pickTitle').textContent=title
+ search.value='';search.oninput=show
+ $('pickAll').onclick=()=>{visible.forEach(k=>picked.add(k));show()}
+ $('pickNone').onclick=()=>{picked.clear();show()}
+ $('pickClose').onclick=()=>dlg.close()
+ $('pickReset').onclick=()=>{columnSelections.delete(id);dlg.close();render()}
+ $('pickApply').onclick=()=>{if(picked.size)columnSelections.set(id,picked);else columnSelections.delete(id);dlg.close();render()}
+ for(const [name,d] of [['asc',1],['desc',-1]])$(name).onclick=()=>{if(scope.startsWith('buy:')){buySort=i;buyDir=d}else{sort=i;dir=d}dlg.close();render()}
+ show();dlg.showModal();search.focus()
+}
+
+function filteredRows(scope,source){
+ const fields=[]
+ for(const [id,set] of columnSelections)if(id.startsWith(scope+':'))fields.push([Number(id.split(':')[2]),set])
+ return fields.length?source.filter(r=>fields.every(([i,set])=>set.has(columnValue(scope,i,r)))):source
+}
+function attachPickers(scope,headers,source){
+ const buy=scope.startsWith('buy:')
+ const reset=$(buy?'clearBuyCols':'clearSaleCols')
+ reset.hidden=true
+ reset.onclick=()=>{
+  for(const id of columnSelections.keys())if(id.startsWith(scope+':'))columnSelections.delete(id)
+  render()
+ }
+ const selector=buy?'#buyHead button[data-buy]':'#head th[data-col]'
+ document.querySelectorAll(selector).forEach(el=>{
+  const i=Number(buy?el.dataset.buy:el.dataset.col)
+  const selected=columnSelections.get(scope+':'+i)
+  if(selected)reset.hidden=false
+  const btn=document.createElement('button')
+  btn.className='colPick'+(selected?' chosen':'')
+  btn.textContent=selected?'▾ '+selected.size:'▾'
+  btn.title='Фильтр и сортировка — '+headers[i]
+  btn.setAttribute('aria-label',btn.title)
+  btn.onclick=e=>{e.stopPropagation();picker(scope,i,headers[i],source)}
+  el.closest('th').append(btn)
+ })
+}
+function purchaseTable(mode,screen=false){
+ const wh=$('buyWh').value,brand=$('brand').value,group=$('group').value,query=$('search').value.trim().toLowerCase()
+ const requested=selectedMonths.length?selectedMonths:common
+ const dates=purchases.periods.filter(d=>!requested.length||requested.includes(Number(d.slice(5))))
+ const filters=[wh,brand,group,query].filter(Boolean)
+ const source=[],totals=[],coverage=[]
+ const missing=dates.filter(m=>purchases.missing.includes(m))
+ if(missing.length)filters.push('Нет данных о возвратах и корректировках за '+missing.join(', ')+'. Перезагрузите эти месяцы.')
+ const packBuy=()=>Array(12).fill(0)
+ function addBuy(t,r){
+  const i=r.type==='return'?6:r.type==='adjust'?8:r.external?0:2
+  t[i]+=r.qty;t[i+1]+=r.cents
+  if(i<4){t[4]+=r.qty;t[5]+=r.cents}
+  t[10]+=r.qty;t[11]+=r.cents
+ }
+ function makeRow(label,year,t,extra=[]){
+  if(missing.some(m=>m.startsWith(year)))return [label,year,...t.slice(0,6).map((v,i)=>i%2?v/100:v),...Array(6).fill(null),...extra]
+  return [label,year,...t.map((v,i)=>i%2?v/100:v),...extra]
+ }
+ for(const year of ['2025','2026']){
+  const subset=dates.filter(d=>d.startsWith(year+'-'))
+  coverage.push(year+' — '+(subset.length?monthRange(subset.map(d=>Number(d.slice(5)))):'нет данных'))
+  if(!subset.length)continue
+  const sums=new Map()
+  if(mode==='month')for(const d of subset)sums.set(d,{label:names[Number(d.slice(5))-1],t:packBuy(),extra:[]})
+  for(const r of purchases.lines){
+   if(!subset.includes(r.date)||(wh&&r.warehouse!==wh)||(brand&&r.brand!==brand)||(group&&r.group!==group)||(query&&!(r.item+' '+r.article).toLowerCase().includes(query)))continue
+   const extra=mode==='item'?[r.article,r.brand,r.group]:[]
+   const id=mode==='month'?r.date:JSON.stringify([r[mode],...extra])
+   if(!sums.has(id))sums.set(id,{label:r[mode],t:packBuy(),extra})
+   addBuy(sums.get(id).t,r)
+  }
+  for(const {label,t,extra} of sums.values())source.push(makeRow(label,year,t,extra))
+ }
+ const rows=filteredRows('buy:'+mode,source)
+ if(rows!==source)filters.push('По фильтрам таблицы — '+rows.length+' из '+source.length)
+ for(const year of ['2025','2026']){
+  const subset=rows.filter(r=>r[1]===year)
+  if(!subset.length)continue
+  const total=packBuy().map((_,i)=>subset.reduce((sum,r)=>sum+(i%2?Math.round(r[i+2]*100):r[i+2]),0))
+  totals.push(makeRow(rows===source?'Итого за загруженные месяцы':'Итого по отбору',year,total,mode==='item'?['','','']:[]))
+ }
+ const col=mode===$('buyBy').value?buySort:-1
+ if(col>=0||mode!=='month'){
+  const i=col<0?7:col
+  rows.sort((a,b)=>{
+   if(i===0&&mode==='month')return buyDir*(names.indexOf(a[0])-names.indexOf(b[0]))
+   return (col<0?-1:buyDir)*(typeof a[i]==='number'?a[i]-b[i]:String(a[i]).localeCompare(String(b[i]),'ru',{numeric:true}))
+  })
+ }
+ const headers=[buyDims[mode],'Год','Внешние, шт.','Внешние, ₽','Внутригрупповые, шт.','Внутригрупповые, ₽','Всего, шт.','Всего, ₽','Возвраты поставщикам, шт.','Возвраты поставщикам, ₽','Корректировки приобретения, шт.','Корректировки приобретения, ₽','Чистые закупки, шт.','Чистые закупки, ₽',...(mode==='item'?['Артикул','Бренд','Группа']:[])]
+ return {...(screen?{source}:{}),title:'Закупки '+$('buyBy').querySelector('option[value="'+mode+'"]').textContent.toLowerCase(),sheet:'Закупки '+$('buyBy').querySelector('option[value="'+mode+'"]').textContent.toLowerCase(),headers,rows:[...totals,...rows],totalCount:totals.length,
+  filters:[...coverage,...filters].join(' · '),details:'Чистые закупки с НДС = всего поступило + возвраты и корректировки со знаком. Итоги по годам учитывают только загруженные месяцы. Группа определена по бренду, артикулу и наименованию из ведомости или продаж.'}
+}
+function drawPurchases(){
+ if(!purchases||$('buyPanel').hidden)return
+ const mode=$('buyBy').value,report=purchaseTable(mode,true)
+ const {rows,headers,totalCount}=report
+ $('buyInfo').textContent='Закупки по организации за загруженные месяцы. '+report.filters+(mode==='group'?' Группа определяется по совпадению бренда, артикула и наименования в ведомости или продажах.':'')
+ const th=(i,label)=>'<th scope="col" '+(i<2||i>=14?'rowspan="2" ':'')+'aria-sort="'+(buySort===i?(buyDir>0?'ascending':'descending'):'none')+'"><button data-buy="'+i+'">'+esc(label)+(buySort===i?(buyDir>0?' ↑':' ↓'):' ↕')+'</button></th>'
+ $('buyHead').innerHTML='<tr>'+th(0,headers[0])+th(1,'Год')+['Внешние','Внутригрупповые','Всего поступило','Возвраты поставщикам','Корректировки приобретения','Чистые закупки'].map(h=>'<th colspan="2">'+h+'</th>').join('')+headers.slice(14).map((h,i)=>th(i+14,h)).join('')+'</tr><tr>'+Array.from({length:12},(_,i)=>i+2).map(i=>th(i,i%2?'₽':'шт.')).join('')+'</tr>'
+ attachPickers('buy:'+mode,headers,report.source)
+ $('buyBody').innerHTML=rows.map((r,j)=>'<tr class="'+(j<totalCount?'sum':'')+'">'+r.map((v,i)=>'<td>'+(v==null?'—':typeof v==='number'?fmt(v,i%2?2:0):esc(v))+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+headers.length+'">Нет сверенных загрузок за выбранный период</td></tr>'
+ $('buyExcel').disabled=!rows.length
+ $('buyPanel').querySelector('.scroll').scrollTop=0
+}
+function render(){
+ drawInventory()
+ const view=$('view').selectedIndex,month=selectedMonths.length===1?selectedMonths[0]:0,k=Number($('metric').value)
+ const dim=[4,1,3,2,6,10][view],query=$('search').value.trim().toLowerCase()
+ const byManager=location.hash.split('/')[0]==='#managers'||(location.hash.split('/')[0]==='#rub'&&view===5)
+ const mgr=$('manager').value
+ const legacy='Без столбца менеджера'
+ const eligible=r=>!byManager||r[10]!==legacy
+ years=[2025,2026].map(y=>new Set(raw.filter(r=>r[0]===y&&eligible(r)&&(!mgr||(r[10]===legacy)===(mgr===legacy))).map(r=>r[1])))
+ common=names.map((_,i)=>i+1).filter(m=>years.every(set=>set.has(m)))
+ const included=selectedMonths.length?selectedMonths.filter(m=>common.includes(m)):common
+ const excluded=month?[]:selectedMonths.filter(m=>!common.includes(m))
+ const activeMonths=month?[month]:included
+ periodName=monthRange(activeMonths)
+ $('period').textContent=selectedMonths.length?monthRange(selectedMonths):'Все общие месяцы'
+ $('period').title=monthRange(selectedMonths.length?selectedMonths:common)
+ $('periodNote').hidden=!excluded.length&&selectedMonths.length<2
+ $('periodNote').textContent='Период сравнения продаж — '+periodName+'.'+(excluded.length?' Из сравнения продаж исключены месяцы без данных за оба года — '+monthRange(excluded)+'.':'')
+ drawPurchases()
+ if(!raw.length)return
+ const allowed=years.map(set=>month?set.has(month):included.length>0)
+ const filters=['warehouse','brand','group','manager'].map(id=>$(id).value)
+ if(location.hash.split('/')[0]==='#managers')return drawManagers(activeMonths,allowed,filters,query)
+ const dimension=$('rankBy').value
+ const dimensions={
+  group:[4,'по группам','Групп','Группа'],
+  brand:[3,'по брендам','Брендов','Бренд'],
+  manager:[10,'по менеджерам','Менеджеров','Менеджер'],
+  warehouse:[2,'по подразделениям','Подразделений','Подразделение']
+ }
+ const [rankColumn,heading,plural,field]=dimensions[dimension]
+ const factorDimension=$('factorBy').value
+ const [factorColumn,factorHeading,,factorField]=dimensions[factorDimension]
+ const managerTable=factorDimension==='manager'
+ const factorGroups=new Map()
+ const managerMonths=managerTable?[2025,2026].map(y=>new Set(raw.filter(r=>r[0]===y&&r[10]!==legacy).map(r=>r[1]))):[]
+ const factorMonths=managerTable?included.filter(m=>managerMonths.every(set=>set.has(m))):included
+ const factorAllowed=managerTable?managerMonths.map(set=>month?set.has(month):factorMonths.length>0):allowed
+ const totals=pair(),monthly=names.map(pair),groups=new Map(),items=new Map()
+ drawPrices(activeMonths,filters,query)
+ for(const r of raw){
+  const i=r[0]-2025,m=r[1]
+  if(!eligible(r)||filters.some((v,j)=>v&&v!==r[[2,3,4,10][j]])||(query&&!(r[6]+' '+r[5]).toLowerCase().includes(query)))continue
+  add(monthly[m-1][i],r)
+  if(!activeMonths.includes(m))continue
+  add(totals[i],r)
+  if(!groups.has(r[rankColumn]))groups.set(r[rankColumn],pair())
+  add(groups.get(r[rankColumn])[i],r)
+  if(factorDimension!==dimension&&(!managerTable||(r[10]!==legacy&&(month||factorMonths.includes(m))))){
+   const label=r[factorColumn]
+   if(!factorGroups.has(label))factorGroups.set(label,pair())
+   add(factorGroups.get(label)[i],r)
+  }
+  const key=view===4?JSON.stringify([r[6],r[5],r[3],r[4]]):r[dim]
+  if(!items.has(key))items.set(key,{label:r[dim],extra:view===4?[r[5],r[3],r[4]]:[],sums:pair()})
+  add(items.get(key).sums[i],r)
+ }
+ const calc=(p,ok)=>p.map((s,i)=>ok[i]?metrics(s):titles.map(()=>null))
+ const series=monthly.map((p,m)=>calc(p,years.map(set=>set.has(m+1))))
+ $('moneyTitle').textContent=titles[k].split(',')[0]+' по месяцам'
+ chart(series.map(p=>p.map(v=>v[k])),k,'chart','unit')
+ chart(series.map(p=>p.map(v=>v[1])),1,'qtyChart','qtyUnit')
+ const [a,b]=calc(totals,allowed)
+ $('kpis').innerHTML=titles.slice(0,5).map((t,i)=>{
+  const d=delta(a[i],b[i],i===4)
+  return '<article><span class="sub">'+t.split(',')[0]+'</span><b title="'+fmt(b[i],2)+'">'+pretty(b[i],i)+'</b><strong class="'+sign(d)+'">'+signed(d,i===4)+'</strong><small title="'+fmt(a[i],2)+'">2025 · <span>'+pretty(a[i],i)+'</span></small></article>'
+ }).join('')
+ fitKpis()
+ const rankSort=$('rankSort')
+ const orderBy=allowed.every(Boolean)?rankSort.value:'sales'
+ rankSort.disabled=!allowed.every(Boolean)
+ const ordering=orderBy==='sales'&&!allowed[1]?'По выручке 2025, ₽':Array.from(rankSort.options).find(o=>o.value===orderBy).textContent
+ function compareRevenue(a,b){
+  const diff=orderBy==='loss'?a[3]-b[3]:orderBy==='gain'?b[3]-a[3]:orderBy==='size'?Math.abs(b[3])-Math.abs(a[3]):0
+  return diff||b[2]-a[2]||b[1]-a[1]||a[0].localeCompare(b[0],'ru')
+ }
+ const ranks=[...groups].map(([name,sums])=>line(name,calc(sums,allowed))
+ ).sort(compareRevenue)
+ const maxima=[1,5,9].map(i=>Math.max(1,...ranks.flatMap(r=>[Math.abs(r[i]),Math.abs(r[i+1])])))
+ const comparable=allowed.every(Boolean)
+ const factors=ranks.map(r=>revenueFactors(groups.get(r[0]),comparable))
+ const rankTitle='Изменение выручки '+heading
+ const rankPeriod=month?names[month-1]:periodName
+ const same=factorDimension===dimension
+ const tableRanks=same?ranks:[...factorGroups].map(([label,sums])=>line(label,calc(sums,factorAllowed))).sort(compareRevenue)
+ const canCompare=factorAllowed.every(Boolean)
+ const effects=same?factors:tableRanks.map(r=>revenueFactors(factorGroups.get(r[0]),canCompare))
+ const sumEffects=[0,1,2].map(i=>canCompare?effects.reduce((v,f)=>v+(f[i]??0),0):null)
+ const totalDiff=canCompare?[...(same?groups:factorGroups).values()].reduce((v,[a,b])=>v+b[0]-a[0],0):null
+ if(canCompare&&sumEffects.reduce((a,b)=>a+b,0)!==totalDiff)throw Error('Сумма факторов не совпала с изменением выручки')
+ const factorRange=month?rankPeriod:monthRange(factorMonths)
+ showFactors(tableRanks,effects,totalDiff,sumEffects,factorHeading,factorField,factorRange,[factorRange,ordering,...filters.filter(Boolean),query].filter(Boolean))
+ if(managerTable)$('factorPeriod').textContent+=' Учитываются только выгрузки с колонкой «Менеджер».'
+ $('rankHint').textContent=rankPeriod+' · '+plural+' — '+ranks.length+'. Нажмите на название для отбора, повторно — для отмены.'+(dimension==='warehouse'?' В старых выгрузках указан склад, в новых — подразделение.':'')+(!allowed.every(Boolean)?' Нет выгрузки за один из годов. Сортировка по выручке за доступный год.':'')
+ function rankValue(v,j,year){
+  const exact=v==null?'Нет данных':fmt(v,j===1?0:2)+(j===1?' шт.':' ₽')
+  return '<div title="'+exact+'"><b>'+pretty(v,j===2?3:j)+'</b><div class="track"><div class="'+(v<0?'decline':year===2025?'prior':'')+'" style="width:'+Math.abs(v)*100/maxima[j]+'%"></div></div></div>'
+ }
+ function growth(diff,pct,unit){
+  return '<strong class="'+sign(diff)+'" title="'+(diff==null?'Нет сравнения':fmt(diff,2)+' '+unit)+'">'+signed(pct)+'</strong>'
+ }
+ function impacts(i,diff){
+  const [volume,price,other,note]=factors[i]
+  const effect=(label,v)=>'<div class="impact"><span>'+label+'</span><strong class="'+sign(v)+'" title="'+(v==null?'Нет оценки':fmt(v/100,2)+' ₽')+'">'+rub(v)+'</strong></div>'
+  return '<div class="impacts">'+(note?'<small>'+esc(note)+'</small>':'')+
+   effect('Количество',volume)+effect('Средняя цена',price)+
+   (volume==null&&other!=null?effect('Без разбивки',other):'')+
+   effect('Изменение выручки',diff==null?null:Math.round(diff*100))+'</div>'
+ }
+ $('ranking').innerHTML=ranks.map(([label,r25,r26,rd,rp,q25,q26,qd,qp,p25,p26,pd,pp],i)=>
+  '<button class="rank" data-rank="'+i+'"><div class="rankName">'+esc(label)+'</div>'+
+  '<div class="rankGrid"><small>Год</small><small>Выручка</small><small>Продано, шт.</small><small>Средняя цена</small>'+
+  '<small>2025</small>'+rankValue(r25,0,2025)+rankValue(q25,1,2025)+rankValue(p25,2,2025)+
+  '<small>2026</small>'+rankValue(r26,0,2026)+rankValue(q26,1,2026)+rankValue(p26,2,2026)+
+  '<small>Δ</small>'+growth(rd,rp,'₽')+growth(qd,qp,'шт.')+growth(pd,pp,'₽')+'</div>'+impacts(i,rd)+'</button>'
+ ).join('')||'<p>Нет данных за период</p>'
+ document.querySelectorAll('[data-rank]').forEach(el=>el.onclick=()=>{const filter=$(dimension),name=ranks[el.dataset.rank][0];filter.value=filter.value===name?'':name;render()})
+ rankReport={title:rankTitle+' · 2026 к 2025',filters:[rankPeriod,ordering,...filters.filter(Boolean),query].join(' · '),details:'Выручка с НДС и продажи с учётом возвратов. Средняя цена = выручка / количество. Изменение = 2026 − 2025.',headers:[field,'Выручка 2025, ₽','Выручка 2026, ₽','Изменение, ₽','Δ выручки, %','Продано 2025, шт.','Продано 2026, шт.','Изменение, шт.','Δ продаж, %','Средняя цена 2025, ₽','Средняя цена 2026, ₽','Δ цены, ₽','Δ цены, %'],rows:ranks}
+ $('rankExcel').disabled=!ranks.length
+ const heads=[['Группа','Месяц','Бренд','Подразделение / склад','Товар','Менеджер'][view]]
+ heads.push('Выручка 2025, ₽','Выручка 2026, ₽','Δ выручки, ₽','Δ выручки, %',
+            'Продано 2025, шт.','Продано 2026, шт.','Δ продаж, шт.','Δ продаж, %',
+            'Средняя цена 2025, ₽','Средняя цена 2026, ₽','Δ цены, ₽','Δ цены, %')
+ function line(label,[x,y],extra=[]){
+  const changes=[0,1,3].flatMap(i=>{
+   const diff=x[i]==null||y[i]==null?null:i===0?(Math.round(y[i]*100)-Math.round(x[i]*100))/100:y[i]-x[i]
+   return [x[i],y[i],diff,delta(x[i],y[i])]
+  })
+  return [label,...changes,...extra]
+ }
+ const source=view===1?series.flatMap((p,i)=>(selectedMonths.length?activeMonths.includes(i+1):years.some(s=>s.has(i+1)))?[line(names[i],p)]:[]):[...items.values()].map(o=>line(o.label,calc(o.sums,allowed),o.extra))
+ if(view===4)heads.push('Артикул','Бренд','Группа')
+ const list=filteredRows('sale:'+view,source)
+ if(sort>=0&&sort===0&&view===1)list.sort((x,y)=>dir*(names.indexOf(x[0])-names.indexOf(y[0])))
+ else if(sort>=0)list.sort((x,y)=>x[sort]==null||y[sort]==null?Number(x[sort]==null)-Number(y[sort]==null):dir*(typeof x[sort]==='number'?x[sort]-y[sort]:x[sort].localeCompare(y[sort],'ru')))
+ let total=line(month?'Итого':'Итого за общие месяцы',[a,b],view===4?['','','']:[])
+ if(list!==source){
+  const sums=pair()
+  const comparable=view===1?list.filter(r=>activeMonths.includes(names.indexOf(r[0])+1)):list
+  for(const r of comparable)for(const j of [0,1]){
+   sums[j][0]+=Math.round((r[1+j]??0)*100)
+   sums[j][1]+=r[5+j]??0
+  }
+  total=line('Итого по отбору',calc(sums,allowed.map(v=>v&&comparable.length>0)),view===4?['','','']:[])
+ }
+ const groupsHead=['Выручка','Продажи в шт.','Средняя цена']
+ const subheads=['2025','2026','Изменение','Изменение, %']
+ const th=(i,label,full=false)=>'<th scope="col" data-col="'+i+'"'+(full?' rowspan="2"':'')+' title="'+esc(heads[i])+'">'+label+(sort===i?(dir>0?' ↑':' ↓'):'')+'</th>'
+ $('head').innerHTML='<tr>'+th(0,heads[0],true)+groupsHead.map(h=>'<th scope="colgroup" colspan="4">'+h+'</th>').join('')+heads.slice(13).map((h,j)=>th(j+13,h,true)).join('')+'</tr><tr>'+heads.slice(1,13).map((_,j)=>th(j+1,j%4===2?'Изменение, '+(j===6?'шт.':'₽'):subheads[j%4])).join('')+'</tr>'
+ document.querySelectorAll('#head [data-col]').forEach(h=>h.onclick=()=>{const i=Number(h.dataset.col);dir=sort===i?-dir:i===0?1:-1;sort=i;render()})
+ attachPickers('sale:'+view,heads,source)
+ const table=list.length?[total,...list]:[]
+ function cell(v,i){
+  const change=[3,4,7,8,11,12].includes(i)
+  let text=esc(v??'—')
+  if(typeof v==='number'){
+   const rounded=Math.sign(v)*Math.round(Math.abs(v))||0
+   text=(change&&rounded>0?'+':'')+fmt(rounded,0)+([4,8,12].includes(i)?'%':'')
+  }
+  return '<td class="'+(change?sign(v):'')+'">'+text+'</td>'
+ }
+ $('rows').innerHTML=table.map(row=>'<tr>'+row.map(cell).join('')+'</tr>').join('')
+ const range=month?names[month-1]:periodName
+ $('caption').textContent=range+' · '+list.length+' строк. '+(!allowed.every(Boolean)?'Нет отчёта за этот месяц одного из годов.':!month?'Итоги только по совпадающим месяцам двух лет.':'')+' Прочерк — нет данных или базы для расчёта.'
+ if(list!==source)$('caption').textContent+=' Отобрано '+list.length+' из '+source.length+'.'
+ if(byManager){
+  const hint=mgr===legacy?'Сбросьте фильтр «Менеджер», чтобы увидеть продажи по менеджерам.':
+   !years.some(y=>y.size)?'Загрузите файлы «Продажи по менеджерам» в разделе «История данных».':
+   'Учитываются только месяцы с колонкой «Менеджер».'
+  $(location.hash.split('/')[0]==='#rub'?'caption':'rankHint').textContent+=' '+hint
+ }
+ $('quality').textContent='Валовая прибыль и маржа предварительные. Выручка по строкам без себестоимости за 2025 и 2026 годы — '+pretty(a[6],0)+' и '+pretty(b[6],0)+' соответственно. Прибыль рассчитана по итогам выгрузки, пропуски могут её завышать.'
+ report={title:'Продажи · 2026 к 2025 · '+$('view').value,filters:[range,...filters.filter(Boolean),query,list!==source?'Отобрано '+list.length+' из '+source.length:''].filter(Boolean).join(' · '),details:'Выручка с НДС. Средняя цена = выручка / количество. Изменение = 2026 − 2025. При нулевой базе процент не рассчитывается.',groupedSales:true,headers:heads,rows:table}
+ $('export').disabled=false
+}
+
+function selectPage(){
+ const tables=location.hash.split('/')[0]==='#rub',revenue=location.hash.split('/')[0]==='#revenue'
+ const empty=raw?.length===0,managers=location.hash.split('/')[0]==='#managers'
+ $('buyPanel').hidden=!tables
+ $('agePanel').hidden=$('mixPanel').hidden=$('managers').hidden=empty||!managers
+ $('revenue').hidden=empty||!revenue
+ $('quality').hidden=$('quality').nextElementSibling.hidden=empty||tables||revenue||managers
+ $('dashboard').hidden=tables||revenue||managers
+ $('excelTools').hidden=$('tablePanel').hidden=empty||!tables
+ const title=managers?'Менеджеры':revenue?'Факторный анализ':tables?'Закуп и продажи':'Анализ продаж'
+ document.querySelector('h1').textContent=title
+ document.title=title
+ const [question,explanation]=managers?
+ ['Как сравнить менеджеров','Для каждого менеджера складываем проданные штуки и суммы продаж, вычитаем возвраты. Линия справа показывает выручку по месяцам. У каждой строки свой масштаб, поэтому суммы сравнивайте по цифрам.']:
+ revenue?['Почему изменилась выручка','Сначала считаем, сколько получили бы за проданное в 2026 году количество по ценам 2025 года. Так видим влияние количества. Остальную разницу обычно объясняет изменение средней цены.']:
+ tables?['Как сравнить закупки и продажи','В закупках складываем поступления от сторонних поставщиков и компаний холдинга. В продажах вычитаем возвраты. Из результата 2026 года вычитаем результат 2025 года. Для изменения в процентах делим разницу на прошлогоднее значение и умножаем на 100.']:
+ ['Как читать показатели','Выручка — сумма продаж за вычетом возвратов. Делим её на проданные штуки и получаем среднюю цену. Вычитаем из выручки стоимость проданных товаров и получаем валовую прибыль. Маржа показывает, сколько рублей этой прибыли приходится на 100 ₽ выручки.']
+ const help=$('salesGuide')
+ help.open=false
+ help.querySelector('summary').textContent=question
+ help.querySelector('p').textContent=explanation
+ for(const link of document.querySelectorAll('aside a')){
+  if(link.hash===(managers?'#managers':revenue?'#revenue':tables?'#rub':'#dashboard'))link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',()=>loadingWheel.switchTo(()=>{selectPage();if(raw&&$('factorBy').options.length)render()}))
+selectPage()
+async function init(){
+ const res=await fetch('./sales-data')
+ if(!res.ok)throw Error('Не удалось получить данные продаж')
+ raw=await res.json()
+ try{
+  const response=await fetch('./purchase-history')
+  if(!response.ok)throw Error()
+  purchases=preparePurchases(await response.json(),raw)
+  for(const w of [...new Set(purchases.lines.map(r=>r.warehouse))].sort((a,b)=>a.localeCompare(b,'ru'))) $('buyWh').add(new Option(w,w))
+ }catch{
+  buyError=true
+  $('buyInfo').textContent='Не удалось загрузить закупки. Обновите страницу.'
+ }
+ if(!raw.length){
+  $('err').innerHTML='Продажи пока не загружены. <a href="./index.html#admin">Загрузить данные в разделе «История данных»</a>'
+  selectPage()
+  document.querySelector('.filters').hidden=!purchases?.periods.length
+  for(const child of $('dashboard').children)child.hidden=child.id!=='inventory'
+  drawInventory()
+ }
+ $('managerLabel').hidden=!raw.some(r=>r[10]!=null)
+ for(const r of raw)if(!r[10])r[10]=r[10]==null?'Без столбца менеджера':'Не указан'
+ for(const r of raw)for(const i of [2,3,4])if(!r[i])r[i]='Не указано'
+ for(const [id,i] of [['group',4],['brand',3],['warehouse',2],['manager',10]]){
+  const extra=id==='brand'||id==='group'?purchases?.lines.map(r=>r[id])||[]:[]
+  $(id).replaceChildren(new Option('Все',''),...[...new Set([...raw.map(r=>r[i]),...extra])].sort((a,b)=>a.localeCompare(b,'ru')).map(s=>new Option(s,s)))
+ }
+ for(const id of ['group','brand','warehouse','manager','metric','view','rankBy'])$(id).onchange=()=>{
+  if(id==='view'){sort=$('view').selectedIndex===1?-1:2;dir=-1}
+  render()
+ }
+ let timer
+ $('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,220)}
+ initMonths()
+ $('reset').onclick=()=>{drill=null;gridFilters.reset();$('ageDays').value='90';$('mixAge').value='';columnSelections.clear();$('buyWh').value='';$('priceOnly').checked=false;$('priceLimit').value='15';$('priceYear').value='2026';selectedMonths=[];$('stockWarehouse').value='';for(let id of ['group','brand','warehouse','manager','search'])$(id).value='';render()}
+ $('managerHead').onclick=e=>{
+  const button=e.target.closest('button[data-manager-sort]')
+  if(!button)return
+  const i=Number(button.dataset.managerSort)
+  managerDir=managerSort===i?-managerDir:i===0?1:-1
+  managerSort=i
+  render()
+  $('managers').querySelector('.scroll').scrollTop=0
+  $('managerHead').querySelector('[data-manager-sort="'+i+'"]').focus({preventScroll:true})
+ }
+ $('drillClear').onclick=()=>{drill=null;render()}
+ $('ageDays').oninput=()=>{
+  if(drill&&!$('ageDays').validity.valid){drill=null;render();return}
+  drawAge()
+ }
+ $('ageExcel').onclick=()=>save(false,'age')
+ $('mixAge').onchange=render
+ $('mixExcel').onclick=()=>save(false,'mix')
+ $('managerExcel').onclick=()=>save(false,'managers')
+ $('buyBy').onchange=()=>{buySort=-1;drawPurchases()}
+ $('buyWh').onchange=drawPurchases
+ $('buyHead').onclick=e=>{
+  const btn=e.target.closest('button[data-buy]')
+  if(!btn)return
+  const i=Number(btn.dataset.buy)
+  buyDir=i===buySort?-buyDir:(i===0||i>=14?1:-1)
+  buySort=i
+  drawPurchases()
+ }
+ $('buyExcel').onclick=()=>save(false,'purchases')
+ $('salesAll').disabled=buyError
+ $('export').onclick=()=>save(false)
+ $('salesAll').onclick=()=>save(true)
+ $('rankSort').onchange=()=>{
+  render()
+  $('ranking').scrollTop=0
+  $('factorPanel').querySelector('.scroll').scrollTop=0
+ }
+ $('factorHead').onclick=e=>{
+  const button=e.target.closest('button[data-sort]')
+  if(!button)return
+  const i=Number(button.dataset.sort)
+  factorDir=i===factorSort?-factorDir:i===0?1:-1
+  factorSort=i
+  render()
+  $('factorPanel').querySelector('.scroll').scrollTop=0
+  $('factorHead').querySelector('[data-sort="'+i+'"]').focus({preventScroll:true})
+ }
+ $('factorBy').innerHTML=$('rankBy').innerHTML
+ $('factorBy').add(new Option('По менеджерам','manager'))
+ $('factorBy').onchange=()=>{
+  render()
+  $('factorPanel').querySelector('.scroll').scrollTop=0
+ }
+ $('priceYear').onchange=$('priceOnly').onchange=$('priceLimit').oninput=render
+ $('priceExcel').onclick=()=>save(false,'prices')
+ $('pricePrev').onclick=()=>{pricePage--;priceTable()}
+ $('priceNext').onclick=()=>{pricePage++;priceTable()}
+ $('priceHead').onclick=e=>{
+  const btn=e.target.closest('[data-column]')
+  if(!btn||!priceList.length||$('priceExcel').disabled)return
+  const col=Number(btn.dataset.column)
+  priceDir=col===priceSort?-priceDir:[0,1,6,7].includes(col)?1:-1
+  priceSort=col;pricePage=0;priceTable()
+ }
+ $('priceRows').onclick=e=>{
+  const btn=e.target.closest('[data-price]')
+  if(!btn)return
+  const row=btn.closest('tr')
+  if(btn.getAttribute('aria-expanded')==='true'){row.nextElementSibling.remove();btn.setAttribute('aria-expanded','false');return}
+  const item=priceList[Number(btn.dataset.price)]
+  btn.setAttribute('aria-expanded','true')
+  const detail=document.createElement('tr')
+  detail.innerHTML='<td class="detail" colspan="10">Строк в расчёте средней — '+item.count+'. По возрастанию цены'+item.lines.map(l=>'<div><strong>'+esc(l.person)+'</strong><span>'+names[l.m-1]+' · '+esc(l.w)+'</span><span>'+fmt(l.q)+' шт. по '+fmt(l.price,2)+' ₽</span><b class="'+(l.flag?'neg':'')+'">'+(l.pct==null?'Нет сравнения':Math.abs(l.pct)<1e-9?'На уровне средней':fmt(Math.abs(l.pct),2)+' % '+(l.pct<0?'выше':'ниже')+' средней')+(l.flag?' · Проверить':'')+'</b></div>').join('')+'</td>'
+  row.after(detail)
+ }
+ $('factorExcel').onclick=()=>save(false,'factor')
+ $('rankExcel').onclick=()=>save(false,true)
+ async function save(all,ranking=false){
+  if(ranking!=='prices')render()
+  let payload=ranking==='age'?ageExport:ranking==='mix'?mixExport:ranking==='purchases'?purchaseTable($('buyBy').value):ranking==='managers'?managerExport:ranking==='prices'?priceSheets():ranking==='factor'?factorReport:ranking?{title:rankReport.title,sheets:[{...rankReport,sheet:'Сравнение'},{...factorReport,sheet:'Факторный анализ'}]}:report
+  if(all){
+   const current=[$('view').selectedIndex,sort,dir],sheets=[]
+   try{
+    for(let i=0;i<$('view').options.length;i++){
+     $('view').selectedIndex=i
+     if(i!==current[0]){sort=i===1?-1:2;dir=-1}
+     render()
+     sheets.push({...report,sheet:$('view').value.replace(' / ',' и ')})
+    }
+   }finally{[$('view').selectedIndex,sort,dir]=current;render()}
+   if(purchases)for(const mode of Object.keys(buyDims))sheets.push(purchaseTable(mode))
+   payload={sheets}
+  }
+  const button=$(ranking==='age'?'ageExcel':ranking==='mix'?'mixExcel':ranking==='purchases'?'buyExcel':ranking==='managers'?'managerExcel':ranking==='prices'?'priceExcel':ranking==='factor'?'factorExcel':ranking?'rankExcel':all?'salesAll':'export'),label=button.textContent
+  const filePeriod=ranking==='purchases'?(selectedMonths.length?monthRange(selectedMonths):'загруженные месяцы'):periodName
+  const filename=(all?'Закупки и продажи':payload.title.replace(' / ',' и '))+' '+(filePeriod.length>55?'выбранные месяцы':filePeriod)+'.xlsx'
+  button.disabled=true;button.textContent='Подготовка…';$('err').textContent=''
+  try{
+   const response=await fetch('./excel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+   if(!response.ok)throw Error('Ошибка выгрузки Excel')
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(await response.blob());link.download=companyFile(filename)
+   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  }catch(e){$('err').textContent=e.message}finally{button.disabled=false;button.textContent=label}
+ }
+ render()
+}
+init().catch(e=>{$('err').textContent=e.message;$('kpis').textContent=''}).finally(loadingWheel.done)
+</script><style>
+#filterPopup{position:fixed;z-index:1000;background:white;color:var(--ink,#173b61);padding:8px;border:1px solid var(--line,#c5d7ef);border-radius:12px;box-shadow:0 9px 30px #152e5729;font:15px/1.4 "Segoe UI",sans-serif;box-sizing:border-box}
+#filterPopup input,#monthSearch{box-sizing:border-box;width:100%;min-width:0;color:inherit;background:white;border:1px solid var(--line,#c5d7ef);border-radius:7px;font:inherit;padding:8px 10px}
+#filterPopup input:focus,#monthSearch:focus{outline:2px solid var(--accent,#1664b3);outline-offset:-1px}
+#filterResults{overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#filterResults>div{padding:7px 10px;border-radius:6px;overflow-wrap:anywhere;cursor:pointer}
+#filterResults>[aria-selected=true]{background:var(--tint,#def0ff);font-weight:600}
+#filterResults>div:hover{background:#e2f2ff}
+#monthSearch{margin-top:10px;font-size:15px}
+</style>
+<div id="filterPopup" hidden>
+<input id="filterQuery" type="search" role="combobox" autocomplete="off" aria-controls="filterResults" aria-autocomplete="list" aria-expanded="true" placeholder="Введите первые буквы…">
+<div id="filterResults" role="listbox"></div>
+</div>
+<script>
+(()=>{
+ // The three reports expose different columns for their free-text search.
+ const field=document.querySelector('#q,#search,#query')
+ if(field){
+  const suggestions=document.createElement('datalist')
+  suggestions.id='productSuggestions'
+  document.body.append(suggestions)
+  field.setAttribute('list',suggestions.id)
+  let previous,values=[]
+  field.addEventListener('input',()=>{
+   const q=field.value.trim().toLowerCase()
+   suggestions.replaceChildren()
+   if(!q)return
+   const [rows,columns]=field.id==='search'?[raw,[5,6]]:field.id==='q'?[data?.rows,[3,4]]:[data,[6,7,8,9]]
+   if(!rows)return
+   if(previous!==rows){
+    const unique=new Set()
+    for(const row of rows)for(const i of columns)if(row[i])unique.add(String(row[i]))
+    values=Array.from(unique,v=>[v,v.toLowerCase()])
+    previous=rows
+   }
+   const first=[],other=[]
+   for(const [value,key] of values){
+    if(key.startsWith(q))first.push(value)
+    else if(other.length<30&&key.includes(q))other.push(value)
+    if(first.length===30)break
+   }
+   suggestions.replaceChildren(...first.concat(other).slice(0,30).map(v=>new Option(v,v)))
+  })
+ }
+ const popup=document.getElementById('filterPopup'),input=document.getElementById('filterQuery'),list=document.getElementById('filterResults')
+ const normalize=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim()
+ let source=null,items=[],active=-1
+ function close(focus=false){
+  if(!source)return
+  const old=source
+  source=null
+  popup.hidden=true
+  if(focus)old.focus({preventScroll:true})
+ }
+ function position(){
+  if(!source)return
+  const rect=source.getBoundingClientRect()
+  const above=innerHeight-rect.bottom<270&&rect.top>innerHeight-rect.bottom
+  const width=Math.min(innerWidth-16,Math.max(rect.width,315))
+  popup.style.width=width+'px'
+  popup.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px'
+  popup.style.top=above?'auto':rect.bottom+4+'px'
+  popup.style.bottom=above?innerHeight-rect.top+4+'px':'auto'
+  list.style.maxHeight=Math.max(60,Math.min(294,(above?rect.top:innerHeight-rect.bottom)-85))+'px'
+ }
+ function highlight(index){
+  list.children[active]?.setAttribute('aria-selected','false')
+  active=index
+  if(index<0){input.removeAttribute('aria-activedescendant');return}
+  const row=list.children[index]
+  row.setAttribute('aria-selected','true')
+  input.setAttribute('aria-activedescendant',row.id)
+  row.scrollIntoView({block:'nearest'})
+ }
+ function suggest(){
+  const q=normalize(input.value),parts=q.split(/\s+/)
+  const first=[],other=[]
+  for(const option of source.options){
+   if(option.disabled||option.hidden)continue
+   const name=normalize(option.text)
+   if(name.startsWith(q))first.push(option)
+   else if(parts.every(part=>name.includes(part)))other.push(option)
+  }
+  items=first.concat(other)
+  active=-1
+  list.replaceChildren(...items.map((opt,i)=>{
+   const row=document.createElement('div')
+   row.id='suggestion-'+i
+   row.dataset.index=i
+   row.setAttribute('role','option')
+   row.textContent=opt.text
+   return row
+  }))
+  list.scrollTop=0
+  if(!items.length)list.textContent='Совпадений нет'
+  highlight(items.length?(q?0:Math.max(0,items.findIndex(o=>o.selected))):-1)
+ }
+ function choose(index){
+  const select=source,option=items[index]
+  if(!select||!option||!select.contains(option))return
+  close(true)
+  if(option.selected)return
+  select.selectedIndex=option.index
+  for(const name of ['input','change'])select.dispatchEvent(new Event(name,{bubbles:true}))
+ }
+ function open(select,initial=''){
+  close()
+  const months=document.getElementById('monthPicker')
+  if(months)months.open=false
+  source=select
+  input.value=initial
+  input.setAttribute('aria-label','Поиск · '+(source.getAttribute('aria-label')||source.labels?.[0]?.firstChild?.textContent||'Выберите значение'))
+  popup.hidden=false
+  position()
+  input.focus({preventScroll:true})
+  suggest()
+ }
+ const canSearch=el=>el instanceof HTMLSelectElement&&!el.disabled&&!el.multiple&&el.id!=='palette'
+ document.addEventListener('mousedown',e=>{
+  if(e.button===0&&canSearch(e.target)){e.preventDefault();open(e.target)}
+  else if(!popup.contains(e.target))close()
+ })
+ document.addEventListener('keydown',e=>{
+  if(!canSearch(e.target)||e.ctrlKey||e.metaKey)return
+  const show=['ArrowDown','ArrowUp','Enter',' ','F4'].includes(e.key)
+  if(show||e.key.length===1){e.preventDefault();open(e.target,show?'':e.key)}
+ })
+ input.oninput=suggest
+ input.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();close(true)}
+  if(e.key==='Tab')close(true)
+  if(e.key==='Enter'){e.preventDefault();choose(active)}
+  if(items.length&&['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault()
+   highlight((active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length)
+  }
+ }
+ list.onmousedown=e=>e.preventDefault()
+ list.onclick=e=>{
+  const row=e.target.closest('[data-index]')
+  if(row)choose(Number(row.dataset.index))
+ }
+ window.addEventListener('resize',position)
+ window.addEventListener('scroll',e=>{if(!popup.contains(e.target))close()},true)
+ window.addEventListener('hashchange',()=>close())
+ document.addEventListener('focusin',e=>{if(!popup.contains(e.target))close()})
+})()
+</script>
+</html>
+

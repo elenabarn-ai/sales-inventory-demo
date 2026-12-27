@@ -1,0 +1,626 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'">
+<script src="data.js"></script><script src="static.js"></script><title>Демо · Контроль данных</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#192e40;font:14px/1.45 "Segoe UI",sans-serif}main{max-width:1450px;margin:auto;padding:26px 4%}header,section,nav,form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}h1{font-size:26px;letter-spacing:-.6px;margin:0}small,label,summary,#count{color:#526778;font-size:13px}button,input,select{font:inherit;border:1px solid #cdd9de;border-radius:7px;padding:8px 12px;background:white;color:inherit;max-width:100%}button,summary,select{cursor:pointer}button.active,form button{background:#08695f;color:white;border-color:#08695f}button:hover{border-color:#068879}details,.panel,article{background:white;border:1px solid #dfe6ea;border-radius:12px;padding:16px;margin:16px 0}summary{font-weight:650;color:#08695f;font-size:15px}form{margin-top:12px}label>*{display:block;font-size:14px;color:#192e40;margin-top:4px}article{flex:1;min-width:165px;margin:0;border-top:3px solid #419b91}b{display:block;font-size:26px}#cards{margin-top:18px}nav{margin-bottom:14px}#q{flex:1;min-width:175px}.scroll{overflow:auto;max-height:60vh}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:11px;border-bottom:1px solid #e3ebef;white-space:nowrap}th{position:sticky;top:0;background:#edf3f6;cursor:pointer;font-size:13px;z-index:1}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:220px}tr:hover{background:#f6fbfa}td small{display:block}#note{color:#506577;font-size:14px}#msg{color:#984114}#log{margin-top:12px}#count{margin:10px 0}strong{color:#087369}
+th{white-space:normal;min-width:105px}th:nth-child(5),th:nth-child(6){min-width:135px}
+#turnTools{margin-bottom:12px}#turnTools[hidden]{display:none}
+#turnTools input[type=number]{width:95px}
+#cards button{flex:1;min-width:155px;text-align:left;padding:12px 15px}
+#cards button span{display:block;font-size:13px}
+.badge{border-radius:6px;padding:4px 8px;background:#edf1f6}
+.t1{background:#ffebe7;color:#973529}.t2{background:#fff1d4;color:#875309}.t4{background:#d9f4e9;color:#11654e}
+[hidden]{display:none!important}#admin h2{font-size:18px;margin:0}#admin #log{line-height:2}#admin a{color:#08695f}</style>
+<style>
+body{padding-left:218px}aside{box-sizing:border-box;position:fixed;inset:0 auto 0 0;width:218px;background:#073f39;color:#fff;padding:26px 13px;z-index:10;font:14px "Segoe UI",sans-serif}aside div{font-weight:750;font-size:18px;padding:0 10px}aside p{font-size:11px;color:#a6cec6;letter-spacing:1.4px;margin:32px 10px 12px}aside a{display:block;padding:13px 10px;margin:5px 0;border-radius:8px;color:#ddf0ed;text-decoration:none}aside a:hover,aside a[aria-current]{background:#126357;color:white;font-weight:650}aside footer{position:absolute;bottom:22px;left:23px;color:#a6cec6;font-size:12px}
+@media(max-width:980px){body{padding-left:0}aside{position:static;display:flex;align-items:center;flex-wrap:wrap;width:100%;padding:6px}aside p,aside footer{display:none}aside a{padding:9px}}
+</style>
+<style id="appearance">
+:root{--page:#f5f5f7;--ink:#1d1d1f;--muted:#52525b;--accent:#0066cc;--past:#92bced;--nav:#20232d;--navText:#e6e9f2;--line:#dcdfe6;--tint:#e4efff;--hover:#f1f6ff;--gain:#087543;--loss:#ba3429;--radius:17px}
+:root[data-palette="google"]{--page:#edf3fc;--ink:#17233d;--muted:#45566e;--accent:#414ab5;--past:#48b7ab;--nav:#dce7fa;--navText:#192e57;--line:#cad6e9;--tint:#e2e5ff;--hover:#f0f2ff;--gain:#006d55;--loss:#b3261e;--radius:23px}
+body{background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{background:var(--nav);color:var(--navText);overflow:auto}
+aside p,aside footer,aside a,aside label{color:var(--navText)}
+aside a:hover,aside a[aria-current],button.primary,button.active,form button{background:var(--accent);border-color:var(--accent);color:white}
+aside label{display:block;margin:24px 9px;font-size:14px}
+#palette{display:block;margin-top:6px;color:var(--ink);width:100%;font-size:15px;padding:9px}
+button,select,input,.panel,details,article,.box{border-color:var(--line)}
+button:hover,select:hover,input:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--past);outline-offset:2px}
+#admin a,summary,article:first-child b,header strong{color:var(--accent)}
+#note,#count,.sub,main label,small{color:var(--muted)}
+.filters select,main label>*{color:var(--ink)}
+.pos{color:var(--gain)}.neg{color:var(--loss)}
+article,.panel,.box{border-radius:var(--radius);box-shadow:0 2px 5px #14275106}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:12px}
+#cards article,#cards button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;padding:15px;margin:0;border-radius:var(--radius)}
+#cards article{border-top-color:var(--accent)}
+#cards article small,#cards button{font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.35px;text-align:left}
+#cards article small{color:var(--ink)}
+#cards b{font-size:clamp(22px,1.85vw,36px);line-height:1.15;margin-top:auto;padding-top:12px;font-variant-numeric:tabular-nums}
+#cards button span{font-size:clamp(15px,1vw,18px);font-weight:400;margin-top:6px}
+@media(max-width:1710px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#cards article small,#cards button{font-size:20px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#cards{grid-template-columns:1fr}}
+#stock,#admin{max-width:1800px;padding:22px 2.2%}
+#stock>header strong{font-size:13px}
+#stock>.filters{gap:12px;margin:18px 0;align-items:end}
+#stock>.filters label{flex:1;min-width:145px;font-size:13px}
+#stock>.filters select{width:100%;padding:8px 10px;line-height:1.45}
+#stock button,#stock input,#stock select,#admin button,#admin input{font-family:inherit}
+#stock nav button,#stock input,#stock select,#admin button,#admin input{font-size:14px}
+#admin h2{font-size:23px}
+#stock .panel{padding:16px}
+#stock table,#admin table{line-height:1.35}
+
+main h2,#admin h2{font-size:23px}
+#ranking .rank{font-size:19.5px;padding:9px 0}#ranking .rank span{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.rank:hover,tr:hover td,#rows tr:hover td{background:var(--hover)}
+.track{background:var(--page)}.track div{background:var(--accent)}
+.two{grid-template-columns:minmax(0,1.65fr) minmax(395px,1fr)}
+.scroll{border-radius:10px;max-height:68vh;scrollbar-color:var(--past) var(--page)}
+table{font-size:21px;line-height:1.35}
+#stock table,#admin table{font-size:clamp(14px,.94vw,17px);border-collapse:separate;border-spacing:0}
+table td,table th{padding:9px 8px;border-color:var(--line)}
+table th,#head th:first-child,table th:first-child{font-size:clamp(15px,1vw,18px);font-weight:700;line-height:1.35;background:#cce5ff;color:#19395b;vertical-align:middle;padding:8px 6px}
+#head th,#admin th{min-width:145px;overflow-wrap:normal}
+table td small{font-size:clamp(14px,.94vw,17px)}
+#rows td:first-child,#head th:first-child,#bodyRows td:first-child{min-width:290px;overflow-wrap:anywhere}
+#rows tr:first-child td{background:var(--tint)}
+#bodyRows td:first-child,#stock th:first-child{position:sticky;left:0;z-index:1;background:white}
+#stock th:first-child{z-index:3;background:#cce5ff}#stock th{z-index:2}
+@media(max-width:1310px){.two{grid-template-columns:1fr}}
+@media(max-width:980px){aside label{margin:4px 10px}#palette{margin:0;width:auto;display:inline-block}}
+@media(max-width:770px){#rows td:first-child,#bodyRows td:first-child,#head th:first-child{left:auto!important;position:static}#head th:first-child{position:sticky}#ranking .rank .line{flex-wrap:wrap}}
+aside a{font-size:17px;font-weight:600;background:#def0ff;color:#173b61;line-height:1.3;padding:13px 10px;margin:8px 0}
+aside a:hover{background:#beddff;color:#123962}
+aside a[aria-current]{background:#1664b3;color:#fff}
+#kpis article,#cards article,#cards button:not(.active){background:#e2f2ff;border-color:#b1d6fa}
+#cards button:not(.active):hover{background:#cbe7ff}
+#cards article{border-top-color:#529ae0}
+@media(min-width:981px){aside{width:250px}body{padding-left:250px}}
+@media(max-height:560px){aside footer{display:none}}
+@media(max-height:650px){aside footer{display:none}}
+</style>
+<style>aside{overflow-y:auto}
+#pageWheel{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#f0f6ff66;pointer-events:none}
+#pageWheel[hidden]{display:none!important}
+#pageWheel>div{display:grid;justify-items:center;gap:9px;background:white;border:1px solid #d4deef;border-radius:20px;padding:18px 26px;box-shadow:0 12px 42px #0d254324;color:#19304b;font:600 15px "Segoe UI",sans-serif}
+#pageWheel svg{animation:rollTyre 1.15s linear infinite;filter:drop-shadow(0 2px 2px #14285033)}
+@keyframes rollTyre{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#pageWheel svg{animation:none}}
+[data-key]{display:inline-block;padding:3px 6px;border-radius:6px;transition:background .12s,box-shadow .12s}
+[data-key].lit{background:#e2eeff;box-shadow:inset 0 0 0 2px #528be4;color:#112e63}
+.trendKey [data-key="1"].lit{background:#fff1df;box-shadow:inset 0 0 0 2px #ee974c}
+rect[data-series].lit{stroke:var(--ink);stroke-width:1.5}
+.column.lit i{outline:2px solid var(--ink)}
+g[data-series].lit path,g[data-series].lit polyline{stroke-width:4}
+g[data-series].lit circle{stroke-width:3}
+</style>
+<div id="chartTip" hidden style="position:fixed;z-index:9999;pointer-events:none;padding:10px 14px;color:#fff;background:#12253af5;white-space:pre-line;line-height:1.6;font-size:14px;border-radius:10px;box-shadow:0 3px 14px #172b4c30;max-width:90vw"></div>
+<div id="pageWheel"  role="status"><div>
+<svg viewBox="-50 -50 100 100" width="70" height="70" aria-hidden="true">
+<defs>
+<linearGradient id="rimMetal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#93a6bd"/><stop offset=".76" stop-color="#f3f7ff"/><stop offset="1" stop-color="#738497"/></linearGradient>
+<path id="rimSpoke" d="M-5 0 -6 -12 -12 -30 -5 -31 0 -16 5 -31 12 -30 6 -12 5 0Z" fill="url(#rimMetal)" stroke="#697887" stroke-width=".6"/>
+</defs>
+<circle r="47" fill="#242c38" stroke="#121923" stroke-width="4" stroke-dasharray="5 1.6"/>
+<circle r="42" fill="none" stroke="#444d59" stroke-width="2"/>
+<circle r="31" fill="#121b26" stroke="url(#rimMetal)" stroke-width="5"/>
+<circle r="23" fill="#606d7e" stroke="#283646" stroke-width="3" stroke-dasharray="2 6"/>
+<path d="M15 -15Q29 0 15 15" stroke="#ea632e" stroke-width="6" fill="none"/>
+<use href="#rimSpoke"/><use href="#rimSpoke" transform="rotate(72)"/><use href="#rimSpoke" transform="rotate(144)"/><use href="#rimSpoke" transform="rotate(216)"/><use href="#rimSpoke" transform="rotate(288)"/>
+<circle r="9" stroke="url(#rimMetal)" stroke-width="4" fill="#244ba0"/>
+</svg>Загрузка…</div></div>
+<script>
+const loadingWheel=(()=>{
+ const wheel=document.getElementById('pageWheel')
+ let pending=1
+ function start(){pending++;wheel.hidden=false}
+ let destination=location.hash.split('/')[1]
+ window.addEventListener('hashchange',()=>{destination=location.hash.split('/')[1]})
+ function done(){
+  pending=Math.max(0,pending-1);wheel.hidden=!pending
+  if(!pending&&destination){
+   const target=document.getElementById(destination)
+   destination=null
+   if(!target||!target.closest('main:not([hidden])'))return
+   for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true
+   const top=target.closest('details,.finPlots,.finControls,.box')||target
+   requestAnimationFrame(()=>{top.style.scrollMarginTop='14px';top.scrollIntoView({block:'start'})})
+  }
+ }
+ function switchTo(fn){
+  start()
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{fn()}finally{done()}}))
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)wheel.hidden=!pending})
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('aside a')
+  if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
+  if(a.pathname!==location.pathname){wheel.hidden=false;setTimeout(()=>{wheel.hidden=!pending},8000)}
+ })
+ return {start,done,switchTo}
+})()
+;(()=>{
+ const tip=document.getElementById('chartTip')
+ function hideTip(){tip.hidden=true}
+ window.addEventListener('scroll',hideTip,true)
+ window.addEventListener('blur',hideTip)
+ window.addEventListener('hashchange',hideTip)
+ document.addEventListener('pointerout',hideTip)
+ let last=[]
+ function highlight(nodes){
+  if(last.length===nodes.length&&last.every((v,i)=>v===nodes[i]))return
+  last.forEach(n=>n.classList.remove('lit'))
+  last=nodes
+  nodes.forEach(n=>n.classList.add('lit'))
+ }
+ function distance(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)))
+  return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)
+ }
+ document.addEventListener('pointermove',e=>{
+  const svg=e.target.closest('.trendScroll svg,#managerRows svg')
+  let hits=[]
+  if(svg){
+   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+   let best=Infinity
+   for(const g of svg.querySelectorAll('g[data-series]')){
+    let prev=null,d=Infinity
+    for(const c of g.querySelectorAll('circle')){
+     const pos={x:c.cx.baseVal.value,y:c.cy.baseVal.value}
+     d=Math.min(d,distance(p,prev&&!c.hasAttribute('data-break')?prev:pos,pos))
+     prev=pos
+    }
+    if(d<best-.1){hits=[g];best=d}
+    else if(Number.isFinite(d)&&Math.abs(d-best)<.1)hits.push(g)
+   }
+  }else{
+   const bar=e.target.closest('[data-series]')
+   if(bar)hits=[bar]
+  }
+  const nodes=[]
+  for(const hit of hits){
+   const box=hit.closest('#managers,.box,.panel')
+   const key=box?.querySelector('[data-key="'+hit.dataset.series+'"]')
+   if(key)nodes.push(hit,key)
+  }
+  highlight(nodes)
+  const mark=e.target.closest('.hit,[data-month],.column[data-series],#managerRows svg rect')
+  const label=mark?.getAttribute('aria-label')||mark?.querySelector('title')?.textContent
+  if(!label){hideTip();return}
+  const title=mark.querySelector('title')
+  if(title){mark.setAttribute('aria-label',label);title.remove()}
+  mark.removeAttribute('title')
+  tip.textContent=label.split(' · ').join('\n')
+  tip.hidden=false
+  const x=e.clientX+16,y=e.clientY+15
+  tip.style.left=Math.max(4,x+tip.offsetWidth>innerWidth-6?e.clientX-tip.offsetWidth-14:x)+'px'
+  tip.style.top=Math.max(4,y+tip.offsetHeight>innerHeight-6?e.clientY-tip.offsetHeight-14:y)+'px'
+ })
+ document.addEventListener('pointerout',e=>{if(!e.relatedTarget)highlight([])})
+ window.addEventListener('blur',()=>highlight([]))
+})()
+</script>
+
+<style>
+body main>header:first-child h1{font:700 26px/1.25 "Segoe UI",sans-serif;margin:0}
+body main details.guide{display:block;margin:10px 0 15px;padding:0 14px;background:var(--soft,#f1f6ff);border:1px solid var(--line,#cadbf0);border-radius:12px;text-align:left;box-shadow:none}
+body main details.guide[hidden]{display:none!important}
+body main details.guide>summary,body main #method.guide>summary{display:list-item;color:var(--accent,#155ba3);font:600 15px/1.4 "Segoe UI",sans-serif;cursor:pointer;padding:10px 0;margin:0}
+body main details.guide p{font:400 15px/1.5 "Segoe UI",sans-serif;max-width:90ch;margin:0 0 12px;color:inherit}
+body main .panel,body main .box{border-radius:16px}
+body main :is(.panel,.box) h2,body main #turnTitle h2,body main details:is(.panel,.box)>summary{font:700 20px/1.35 "Segoe UI",sans-serif}
+</style>
+<style>
+#gridPicker{border:1px solid var(--line);border-radius:16px;width:min(440px,95vw);color:var(--ink);padding:18px;max-height:94vh;font:14px "Segoe UI",sans-serif}
+#gridPicker::backdrop{background:#10244250}
+#gridPicker button,.gridClear{font-size:14px;margin:4px 3px;padding:7px}
+#gridPicker input[type=search]{display:block;width:100%;margin:10px 0;padding:9px}
+#gridOptions{height:34vh;overflow:auto;margin:6px 0;border-block:1px solid var(--line)}
+#gridOptions label{display:flex;align-items:center;gap:9px;padding:6px;cursor:pointer;overflow-wrap:anywhere;color:inherit}
+#gridOptions label:hover{background:#edf4ff}
+#gridOptions input{width:auto;flex:none}
+#gridApply{background:var(--accent);color:white}
+body table thead th button.gridPick{display:inline-block;width:auto;min-width:19px;padding:1px 4px;margin:1px 0 1px 4px;background:#ffffffa8;color:#234672;font:600 13px "Segoe UI",sans-serif;border:1px solid #afc9e2;border-radius:5px;cursor:pointer;vertical-align:middle}
+body table thead th button.gridPick.on{background:var(--accent);color:white}
+</style>
+<dialog id="gridPicker" aria-labelledby="gridTitle">
+<strong id="gridTitle"></strong><br>
+<button id="gridUp">По возрастанию ↑</button><button id="gridDown">По убыванию ↓</button>
+<input id="gridSearch" type="search" placeholder="Поиск в столбце">
+<button id="gridAll">Выбрать найденные</button><button id="gridNone">Снять выбор</button>
+<div id="gridOptions"></div>
+<button id="gridApply">Применить</button><button id="gridReset">Сбросить</button><button id="gridCancel">Отмена</button>
+</dialog>
+<script>
+const gridFilters=(()=>{
+ const states=new Map(),el=id=>document.getElementById('grid'+id)
+ const monthNames='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' ')
+ const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
+ function key(v){
+  if(typeof v!=='string')return v
+  const [name,year]=v.toLowerCase().split(' '),i=monthNames.indexOf(name)
+  if(i>=0)return Number(year||0)*12+i
+  return v.replace(/^(\d\d)\.(\d\d)\.(\d{4})/,'$3-$2-$1')
+ }
+ function compare(x,y,d=1){
+  const blank=v=>v==null||v===''||v==='—'
+  if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
+  const a=key(x),b=key(y)
+  return d*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(a,b))
+ }
+ function choose(title,source,read,state,i,refresh,setSort){
+  const dialog=el('Picker'),list=el('Options'),search=el('Search')
+  const picked=new Set(state.filters.get(i)||[])
+  const options=[...new Set(source.map(r=>read(r,i)))].sort((a,b)=>compare(a,b))
+  let found=[],offset=0
+  const count=()=>el('Apply').textContent='Применить ('+picked.size+')'
+  function more(){
+   const last=Math.min(offset+120,found.length),fragment=document.createDocumentFragment()
+   while(offset<last){
+    const value=found[offset++],label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox';box.checked=picked.has(value)
+    box.onchange=()=>{if(box.checked)picked.add(value);else picked.delete(value);count()}
+    label.append(box,value);fragment.append(label)
+   }
+   list.append(fragment)
+  }
+  function show(){
+   const q=search.value.trim().toLowerCase().replace(/\s/g,'')
+   found=options.filter(v=>v.toLowerCase().replace(/\s/g,'').includes(q))
+   offset=0;list.replaceChildren();list.scrollTop=0;more();count()
+   if(!found.length)list.textContent='Нет совпадений'
+  }
+  el('Title').textContent=title
+  list.onscroll=()=>{if(list.scrollTop+list.clientHeight>=list.scrollHeight-60)more()}
+  search.value='';search.oninput=show
+  el('All').onclick=()=>{found.forEach(v=>picked.add(v));show()}
+  el('None').onclick=()=>{picked.clear();show()}
+  el('Cancel').onclick=()=>dialog.close()
+  el('Reset').onclick=()=>{state.filters.delete(i);dialog.close();refresh()}
+  el('Apply').onclick=()=>{if(picked.size)state.filters.set(i,picked);else state.filters.delete(i);dialog.close();refresh()}
+  el('Up').onclick=()=>{dialog.close();setSort(i,1)}
+  el('Down').onclick=()=>{dialog.close();setSort(i,-1)}
+  show();dialog.showModal();search.focus()
+ }
+ function table(scope,source,cell,refresh){
+  if(!states.has(scope))states.set(scope,{filters:new Map(),sort:-1,dir:1})
+  const state=states.get(scope)
+  const read=(r,i)=>{const v=cell(r,i);return v==null||v===''?'—':String(v)}
+  const active=state.filters.size>0
+  const rows=active?source.filter(r=>{
+   for(const [i,set] of state.filters)if(!set.has(read(r,i)))return false
+   return true
+  }):source.slice()
+  function mount(head,headers,setSort,selector='th'){
+   const wrap=head.closest('.scroll')
+   let clear=wrap.previousElementSibling
+   if(!clear?.classList.contains('gridClear')){
+    clear=document.createElement('button');clear.className='gridClear';wrap.before(clear)
+   }
+   clear.hidden=!active
+   clear.textContent='Сбросить фильтры таблицы · '+rows.length+' из '+source.length
+   clear.onclick=()=>{state.filters.clear();refresh()}
+   head.querySelectorAll('.gridPick').forEach(b=>b.remove())
+   head.querySelectorAll(selector).forEach((node,i)=>{
+    const th=node.closest('th'),btn=document.createElement('button'),set=state.filters.get(i)
+    btn.type='button';btn.className='gridPick'+(set?' on':'')
+    btn.title='Фильтр и сортировка — '+headers[i];btn.setAttribute('aria-label',btn.title)
+    btn.textContent=set?'▾ '+set.size:'▾'
+    btn.onclick=e=>{e.stopPropagation();choose(headers[i],source,read,state,i,refresh,setSort)}
+    th.append(btn)
+   })
+  }
+  function plain(head,headers,raw=cell){
+   const sort=(i,d)=>{state.sort=i;state.dir=d;refresh()}
+   head.querySelectorAll('th').forEach((th,i)=>{
+    th.textContent=headers[i]+(i===state.sort?(state.dir===1?' ↑':' ↓'):' ↕')
+    th.style.cursor='pointer'
+    th.onclick=()=>sort(i,i===state.sort?-state.dir:1)
+   })
+   if(state.sort>=0)rows.sort((a,b)=>compare(raw(a,state.sort),raw(b,state.sort),state.dir))
+   mount(head,headers,sort)
+  }
+  return {rows,mount,plain,active}
+ }
+ return {table,compare,clearTable:scope=>states.delete(scope),reset:()=>states.clear()}
+})()
+</script>
+<style>.demoMark{background:#e3f3ff;color:#153b66;border:1px solid #abd2fb;border-radius:12px;padding:10px 15px;margin:0 0 14px;font:14px/1.5 "Segoe UI",sans-serif}.demoMark span{display:block;font-weight:700;color:#1252a0;font-size:16px}
+#admin form,#admin input,#admin select,#admin button:not(.gridPick),#admin label,#adminLink,a[href$="#admin"]{display:none!important}
+</style><aside><div>Товарная матрица</div><label hidden style="display:block;margin:16px 0;min-width:0">Компания
+<select id="companyPicker" autocomplete="off" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;font:600 15px Segoe UI,sans-serif;color:#173b61;background:white;padding:8px;border-radius:8px"><option value="main" selected>ООО «Пример»</option></select></label>
+<script>
+function companyFile(name){
+ return currentCompany.textContent.replace(/[\\/:*?"<>|]/g,'_')+' — '+name
+}
+function companyBase(key){return key==='main'?'/':'/c/'+key+'/'}
+const companyPicker=document.getElementById('companyPicker')
+const currentCompany=companyPicker.querySelector('option[selected]')
+function restoreCompany(){
+ companyPicker.value=currentCompany.value
+ companyPicker.title=currentCompany.textContent
+}
+window.addEventListener('pageshow',restoreCompany)
+companyPicker.onchange=()=>{
+ const key=companyPicker.value
+ restoreCompany()
+ location.assign(companyBase(key)+location.pathname.split('/').pop()+location.hash)
+}
+</script><p>РАЗДЕЛЫ</p><a href="./index.html">Навигатор отчётов</a><a href="./index.html#movement">Движение товаров</a><a href="./index.html#inventory">Анализ запасов</a><a href="./sales.html#rub">Закуп и продажи</a><a href="./sales.html#dashboard">Анализ продаж</a><a href="./sales.html#revenue">Факторный анализ</a><a href="./sales.html#managers">Менеджеры</a><a href="./index.html#buyers">Покупатели</a><a href="./checks.html" aria-current="page">Контроль данных</a><a href="./index.html#admin" id="adminLink">История данных</a><label>Цветовая тема<select id="palette"><option value="apple">Синяя</option><option value="google">Индиго</option></select></label><footer>Демо · только просмотр</footer></aside>
+<script>
+const paletteChoice=document.getElementById('palette')
+function applyPalette(){
+ document.documentElement.dataset.palette=paletteChoice.value
+ try{localStorage.setItem('bm-palette',paletteChoice.value)}catch{}
+}
+try{if(localStorage.getItem('bm-palette')==='google')paletteChoice.value='google'}catch{}
+applyPalette()
+paletteChoice.onchange=applyPalette
+
+</script><style>
+#control{max-width:1900px;padding:22px 2.2%}
+#control section{align-items:end;margin:15px 0}
+#control label{flex:1;min-width:155px}
+#control select,#control input{width:100%;font-size:14px}
+#control td,#control th{font-size:14px;padding:10px;text-align:left;min-width:95px;white-space:normal}
+#control th{cursor:default;white-space:nowrap}
+#control td:nth-child(2),#control td:nth-child(3),#control td:nth-child(6),#control td:nth-child(9){min-width:220px}
+#control td:nth-child(4),#control td:nth-child(5){text-align:right;white-space:nowrap}
+#summary{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#summary button{flex:1;text-align:left;min-width:145px;font-size:15px}
+#summary button:not(.active){background:#e2f2ff;color:#173b61}
+#control .panel{padding:14px}
+#control .scroll{margin:12px 0}
+</style>
+<main id="control"><div class="demoMark"><span>Демонстрационная версия · ООО «Пример»</span>Все данные вымышлены и предназначены для ознакомления с возможностями системы.</div>
+<header><h1>Контроль данных</h1><div><button id="reload">Обновить</button> <button id="excel" class="active" disabled>Скачать Excel</button></div></header>
+<details class="guide" ><summary>Что проверять в первую очередь</summary><p>Выберите вид проверки и найдите товар в исходном отчёте. Например, сумма без проданных штук может появиться из-за исправления документа. Одна строка может попасть сразу в несколько проверок, поэтому их итоги нельзя складывать.</p></details><div id="summary"></div>
+<section>
+<label>Состояние<select id="state"><option>Актуальные</option><option>Архив</option><option>Все записи</option></select></label>
+<label>Источник<select id="source"></select></label>
+<label>Уровень<select id="level"></select></label>
+<label>Период<select id="period"></select></label>
+<label>Подразделение<select id="warehouse"></select></label>
+</section>
+<section><label style="flex:2">Проверка<select id="rule"></select></label><label style="flex:2">Поиск<input id="query" placeholder="Товар, артикул, документ"></label><button id="reset">Сбросить</button></section>
+<div class="panel">
+<header><strong id="count">Проверяем базы…</strong><div><button id="prev">Назад</button> <span id="page"></span> <button id="next">Далее</button></div></header>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<small>«Сравнение» охватывает общие месяцы 2025 и 2026 годов. «Месяц» — итог по складу, группе или бренду. «Строка» — запись из выгрузки. Номер строки соответствует исходному XLSX. Архив содержит отметки, которые больше не обнаруживаются.</small>
+</div><div role="alert" id="error"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),fmt=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2})
+const filters={source:0,level:1,period:2,warehouse:5,rule:4}
+const columns=['Период','Проверка','Подразделение / склад','Кол-во, шт.','Выручка, ₽','Пояснение','Источник','Строка XLSX','Товар','Артикул','Бренд','Группа','Себестоимость, ₽','Уровень','Приоритет','Обнаружено','В архиве с']
+const order=[2,4,5,10,11,14,0,13,9,8,6,7,12,1,3,15,16]
+const names=['Все отметки','Проверить','Справочно','Сравнение по годам']
+const matches=[()=>true,r=>r[3]==='Проверить',r=>r[3]==='Справочно',r=>r[1]==='Сравнение']
+let data=[],selection=[],page=0,mode=0
+const row=r=>order.map(i=>i>=15&&r[i]?r[i].replace('T',' '):r[i])
+function line(values,tag){
+ const tr=document.createElement('tr')
+ for(const value of values){
+  const cell=document.createElement(tag)
+  cell.textContent=typeof value==='number'?fmt(value):value==null||value===''?'—':value
+  tr.append(cell)
+ }
+ return tr
+}
+$('head').append(line(columns,'th'))
+function show(){
+ const n=Math.ceil(selection.length/75)
+ $('page').textContent=(n?page+1:0)+' / '+n
+ $('prev').disabled=page===0;$('next').disabled=page+1>=n
+ $('body').replaceChildren(...selection.slice(page*75,page*75+75).map(r=>line(row(r),'td')))
+ $('count').textContent='Отметок в выборке — '+fmt(selection.length)
+ $('excel').disabled=!selection.length
+ document.querySelector('.scroll').scrollTop=0
+}
+function render(){
+ const query=$('query').value.trim().toLowerCase(),state=$('state').selectedIndex
+ const base=data.filter(r=>(state===2||Boolean(r[16])===Boolean(state))&&Object.entries(filters).every(([id,i])=>!$(id).value||$(id).value===r[i])&&(!query||[...r.slice(4,10),r[14]].join(' ').toLowerCase().includes(query)))
+ $('summary').replaceChildren(...names.map((name,i)=>{
+  const button=document.createElement('button'),b=document.createElement('b')
+  b.textContent=fmt(base.filter(matches[i]).length)
+  button.textContent=name;button.append(b)
+  if(mode===i)button.className='active'
+  button.onclick=()=>{mode=i;render()}
+  return button
+ }))
+ const grid=gridFilters.table('checks',base.filter(matches[mode]),(r,i)=>{
+  const v=r[order[i]]
+  return typeof v==='number'?fmt(v):i>=15&&v?v.replace('T',' '):v
+ },render)
+ grid.plain($('head'),columns,(r,i)=>r[order[i]])
+ selection=grid.rows
+ page=0;show()
+}
+async function load(){
+ $('error').textContent=''
+ try{
+  const response=await fetch('./checks-data')
+  if(!response.ok)throw Error('Не удалось обновить журнал.')
+  data=await response.json()
+  const priority=r=>r[1]==='Сравнение'?0:r[3]==='Справочно'?3:r[1]==='Месяц'?1:2
+  data.sort((a,b)=>priority(a)-priority(b)||b[2].localeCompare(a[2])||a[4].localeCompare(b[4],'ru'))
+  for(const [id,i] of Object.entries(filters)){
+   const old=$(id).value
+   const values=[...new Set(data.map(r=>r[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'))
+   if(id==='period')values.reverse()
+   $(id).replaceChildren(new Option('Все',''),...values.map(v=>new Option(v,v)))
+   if(values.includes(old))$(id).value=old
+  }
+  if(location.hash==='#purchases'&&Array.from($('source').options).some(o=>o.value==='Закупки'))$('source').value='Закупки'
+  render()
+ }catch(e){$('error').textContent=e.message}
+}
+$('reload').onclick=load
+$('prev').onclick=()=>{page--;show()}
+$('next').onclick=()=>{page++;show()}
+for(const id of [...Object.keys(filters),'state','query'])$(id).oninput=render
+$('reset').onclick=()=>{gridFilters.reset();for(const id of [...Object.keys(filters),'query'])$(id).value='';$('state').selectedIndex=0;mode=0;render()}
+$('excel').onclick=async()=>{
+ const btn=$('excel');btn.disabled=true;btn.textContent='Подготовка…'
+ try{
+  const payload={title:'Контроль данных',filters:[names[mode],$('state').value,...Object.keys(filters).map(id=>$(id).value),$('query').value].filter(Boolean).join(' · '),details:'Выгружены все страницы выборки. Отметки пересекаются, суммы нельзя складывать.',headers:columns,rows:selection.map(row)}
+  const res=await fetch('./excel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  if(!res.ok)throw Error('Не удалось выгрузить журнал')
+  const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download=companyFile('Контроль данных.xlsx');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch(e){$('error').textContent=e.message}finally{btn.disabled=!selection.length;btn.textContent='Скачать Excel'}
+}
+load().finally(loadingWheel.done)
+</script><style>
+#filterPopup{position:fixed;z-index:1000;background:white;color:var(--ink,#173b61);padding:8px;border:1px solid var(--line,#c5d7ef);border-radius:12px;box-shadow:0 9px 30px #152e5729;font:15px/1.4 "Segoe UI",sans-serif;box-sizing:border-box}
+#filterPopup input,#monthSearch{box-sizing:border-box;width:100%;min-width:0;color:inherit;background:white;border:1px solid var(--line,#c5d7ef);border-radius:7px;font:inherit;padding:8px 10px}
+#filterPopup input:focus,#monthSearch:focus{outline:2px solid var(--accent,#1664b3);outline-offset:-1px}
+#filterResults{overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#filterResults>div{padding:7px 10px;border-radius:6px;overflow-wrap:anywhere;cursor:pointer}
+#filterResults>[aria-selected=true]{background:var(--tint,#def0ff);font-weight:600}
+#filterResults>div:hover{background:#e2f2ff}
+#monthSearch{margin-top:10px;font-size:15px}
+</style>
+<div id="filterPopup" hidden>
+<input id="filterQuery" type="search" role="combobox" autocomplete="off" aria-controls="filterResults" aria-autocomplete="list" aria-expanded="true" placeholder="Введите первые буквы…">
+<div id="filterResults" role="listbox"></div>
+</div>
+<script>
+(()=>{
+ // The three reports expose different columns for their free-text search.
+ const field=document.querySelector('#q,#search,#query')
+ if(field){
+  const suggestions=document.createElement('datalist')
+  suggestions.id='productSuggestions'
+  document.body.append(suggestions)
+  field.setAttribute('list',suggestions.id)
+  let previous,values=[]
+  field.addEventListener('input',()=>{
+   const q=field.value.trim().toLowerCase()
+   suggestions.replaceChildren()
+   if(!q)return
+   const [rows,columns]=field.id==='search'?[raw,[5,6]]:field.id==='q'?[data?.rows,[3,4]]:[data,[6,7,8,9]]
+   if(!rows)return
+   if(previous!==rows){
+    const unique=new Set()
+    for(const row of rows)for(const i of columns)if(row[i])unique.add(String(row[i]))
+    values=Array.from(unique,v=>[v,v.toLowerCase()])
+    previous=rows
+   }
+   const first=[],other=[]
+   for(const [value,key] of values){
+    if(key.startsWith(q))first.push(value)
+    else if(other.length<30&&key.includes(q))other.push(value)
+    if(first.length===30)break
+   }
+   suggestions.replaceChildren(...first.concat(other).slice(0,30).map(v=>new Option(v,v)))
+  })
+ }
+ const popup=document.getElementById('filterPopup'),input=document.getElementById('filterQuery'),list=document.getElementById('filterResults')
+ const normalize=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim()
+ let source=null,items=[],active=-1
+ function close(focus=false){
+  if(!source)return
+  const old=source
+  source=null
+  popup.hidden=true
+  if(focus)old.focus({preventScroll:true})
+ }
+ function position(){
+  if(!source)return
+  const rect=source.getBoundingClientRect()
+  const above=innerHeight-rect.bottom<270&&rect.top>innerHeight-rect.bottom
+  const width=Math.min(innerWidth-16,Math.max(rect.width,315))
+  popup.style.width=width+'px'
+  popup.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px'
+  popup.style.top=above?'auto':rect.bottom+4+'px'
+  popup.style.bottom=above?innerHeight-rect.top+4+'px':'auto'
+  list.style.maxHeight=Math.max(60,Math.min(294,(above?rect.top:innerHeight-rect.bottom)-85))+'px'
+ }
+ function highlight(index){
+  list.children[active]?.setAttribute('aria-selected','false')
+  active=index
+  if(index<0){input.removeAttribute('aria-activedescendant');return}
+  const row=list.children[index]
+  row.setAttribute('aria-selected','true')
+  input.setAttribute('aria-activedescendant',row.id)
+  row.scrollIntoView({block:'nearest'})
+ }
+ function suggest(){
+  const q=normalize(input.value),parts=q.split(/\s+/)
+  const first=[],other=[]
+  for(const option of source.options){
+   if(option.disabled||option.hidden)continue
+   const name=normalize(option.text)
+   if(name.startsWith(q))first.push(option)
+   else if(parts.every(part=>name.includes(part)))other.push(option)
+  }
+  items=first.concat(other)
+  active=-1
+  list.replaceChildren(...items.map((opt,i)=>{
+   const row=document.createElement('div')
+   row.id='suggestion-'+i
+   row.dataset.index=i
+   row.setAttribute('role','option')
+   row.textContent=opt.text
+   return row
+  }))
+  list.scrollTop=0
+  if(!items.length)list.textContent='Совпадений нет'
+  highlight(items.length?(q?0:Math.max(0,items.findIndex(o=>o.selected))):-1)
+ }
+ function choose(index){
+  const select=source,option=items[index]
+  if(!select||!option||!select.contains(option))return
+  close(true)
+  if(option.selected)return
+  select.selectedIndex=option.index
+  for(const name of ['input','change'])select.dispatchEvent(new Event(name,{bubbles:true}))
+ }
+ function open(select,initial=''){
+  close()
+  const months=document.getElementById('monthPicker')
+  if(months)months.open=false
+  source=select
+  input.value=initial
+  input.setAttribute('aria-label','Поиск · '+(source.getAttribute('aria-label')||source.labels?.[0]?.firstChild?.textContent||'Выберите значение'))
+  popup.hidden=false
+  position()
+  input.focus({preventScroll:true})
+  suggest()
+ }
+ const canSearch=el=>el instanceof HTMLSelectElement&&!el.disabled&&!el.multiple&&el.id!=='palette'
+ document.addEventListener('mousedown',e=>{
+  if(e.button===0&&canSearch(e.target)){e.preventDefault();open(e.target)}
+  else if(!popup.contains(e.target))close()
+ })
+ document.addEventListener('keydown',e=>{
+  if(!canSearch(e.target)||e.ctrlKey||e.metaKey)return
+  const show=['ArrowDown','ArrowUp','Enter',' ','F4'].includes(e.key)
+  if(show||e.key.length===1){e.preventDefault();open(e.target,show?'':e.key)}
+ })
+ input.oninput=suggest
+ input.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();close(true)}
+  if(e.key==='Tab')close(true)
+  if(e.key==='Enter'){e.preventDefault();choose(active)}
+  if(items.length&&['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault()
+   highlight((active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length)
+  }
+ }
+ list.onmousedown=e=>e.preventDefault()
+ list.onclick=e=>{
+  const row=e.target.closest('[data-index]')
+  if(row)choose(Number(row.dataset.index))
+ }
+ window.addEventListener('resize',position)
+ window.addEventListener('scroll',e=>{if(!popup.contains(e.target))close()},true)
+ window.addEventListener('hashchange',()=>close())
+ document.addEventListener('focusin',e=>{if(!popup.contains(e.target))close()})
+})()
+</script>
+</html>
